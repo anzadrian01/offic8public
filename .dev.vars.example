@@ -1,0 +1,10 @@
+# Local development placeholders only.
+# Replace values locally; never commit real credentials.
+
+OFFIC8_ADMIN_SESSION_SECRET=replace-with-a-long-random-secret
+# Add only the integration credentials you actually configure:
+# AI_PROVIDER_API_KEY=
+# SPEECH_PROVIDER_API_KEY=
+# SEARCH_PROVIDER_API_KEY=
+# SOCIAL_ACCESS_TOKEN=
+# MESSAGING_ACCESS_TOKEN=
