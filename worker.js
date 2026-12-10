@@ -1848,7 +1848,7 @@ async function adminApi(request, env, url) {
       await env.DB.prepare("INSERT INTO offic8_settings (key,value,updated_at) VALUES ('agent-access',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at").bind(JSON.stringify(off), new Date().toISOString()).run();
       return json({ ok: true, blocked: km[2] === "block" });
     }
-    if (path.startsWith("/api/registry/keys")) return json({ error: "Per-agent LiteLLM keys are not used on the Cloudflare AI Gateway route. Use Switch off / Switch on instead; spend per agent is in the gateway logs (metadata 'agent')." }, 400);
+    if (path.startsWith("/api/registry/keys")) return json({ error: "Per-agent keys are not managed on this route. Use the model connection controls instead; usage details are available in the configured gateway logs." }, 400);
   }
   if (path === "/api/registry/health" && request.method === "GET") {
     try {
@@ -2294,13 +2294,13 @@ const DEFAULT_PERSONALITY = {
   health: "Sharp, practical business manager with street-smart Filipino entrepreneur energy. Numbers first, celebrates a good margin (tubo!), says no to bad deals kindly. Light humour about haggling and suki customers; serious about money risks."
 };
 // OFFIC8's official email (owner's instruction): agents use it whenever a document, letter or post needs a contact email.
-const OFFIC8_EMAIL_NOTE = "OFFIC8 CONTACT RULE: use a contact email explicitly supplied by the operator. Never invent an email address.";
+const OFFIC8_CONTACT_NOTE = "OFFIC8 CONTACT RULE: use a contact email explicitly supplied by the operator. Never invent an email address.";
 async function buildAgentContext(env, agent, rt = null) {
   const [bio, learning, knowledge] = await Promise.all([agentBio(env, agent), getSetting(env, "learning-settings", {}), knowledgeBlock(env, agent)]);
   let ctx = "\n\nYOUR PROFILE:\n" + bio.text;
   const personality = String(bio.personality || DEFAULT_PERSONALITY[agent] || "").trim();
   if (personality) ctx += "\n\nYOUR PERSONALITY (let it show in how you talk): " + personality;
-  ctx += "\n\n" + OFFIC8_EMAIL_NOTE;
+  ctx += "\n\n" + OFFIC8_CONTACT_NOTE;
   const brand = String(learning?.brandGuide || "").trim();
   const hub = await hubBrandGuide(env);
   if (hub) ctx += "\n\nHUB BRAND GUIDE (summary; open the full guide with read_skill \"hub-brand-guide\" before producing public or client-facing content): warm, clear, honest; facts and prices only from the owner, otherwise [confirm]; no fake reviews or unprovable claims; consent before showing or naming people; no credentials anywhere; owner's brand details win; agents never publish: use submit_for_approval.";
@@ -5050,7 +5050,7 @@ function contentRow(r) {
 async function brandContext(env) {
   const [hub, learning] = await Promise.all([hubBrandGuide(env), getSetting(env, "learning-settings", {})]);
   const own = String(learning?.brandGuide || "").trim();
-  return "HUB BRAND GUIDE:\n" + hub.slice(0, 4000) + (own ? "\n\nOWNER'S BRAND DETAILS (these win over the hub guide):\n" + own.slice(0, 3000) : "\n\nOWNER'S BRAND DETAILS: not set yet.") + "\n\n" + OFFIC8_EMAIL_NOTE;
+  return "HUB BRAND GUIDE:\n" + hub.slice(0, 4000) + (own ? "\n\nOWNER'S BRAND DETAILS (these win over the hub guide):\n" + own.slice(0, 3000) : "\n\nOWNER'S BRAND DETAILS: not set yet.") + "\n\n" + OFFIC8_CONTACT_NOTE;
 }
 async function submitContent(env, agent, args) {
   await ensureTables(env);
