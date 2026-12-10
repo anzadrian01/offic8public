@@ -1,0 +1,8 @@
+worker.js
+wrangler.toml
+gateway
+SPRITE-PROMPTS.md
+.git
+.assetsignore
+app
+.github
