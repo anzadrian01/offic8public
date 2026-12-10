@@ -48,6 +48,12 @@ Do not commit `.dev.vars`, `.env`, credentials, access tokens, or private config
 
 See [Deployment](docs/DEPLOYMENT.md) for a guided Cloudflare Workers deployment, including D1, R2, Durable Objects, and environment configuration.
 
+## Public edition notes
+
+The application source, Worker backend, main interfaces, Android native source, core map asset, sample chatter data, and selected agent learning resources are included. Large generated voice/video media packs and some optional build artifacts are not mirrored in this initial public edition. They can be added separately after asset ownership, redistribution rights, and repository size are reviewed.
+
+The public configuration files use placeholders. You must configure your own resources and credentials before deployment.
+
 ## Security
 
 - Keep all credentials in local environment files or your deployment platform's secret store.
