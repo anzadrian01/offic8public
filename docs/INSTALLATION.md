@@ -40,7 +40,6 @@ Create a D1 database and an R2 bucket. Update the bindings in your local `wrangl
 ## 4. Install and run
 
 ```bash
-npm install
 npx wrangler dev
 ```
 
