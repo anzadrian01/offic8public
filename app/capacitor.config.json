@@ -3,11 +3,11 @@
   "appName": "OFFIC8 Secretary",
   "webDir": "www",
   "server": {
-    "url": "https://offic8.anzadrian01.workers.dev/m/",
+    "url": "https://YOUR_WORKER_HOST/m/",
     "cleartext": false,
     "androidScheme": "https",
     "allowNavigation": [
-      "offic8.anzadrian01.workers.dev"
+      "YOUR_WORKER_HOST"
     ]
   },
   "android": {
