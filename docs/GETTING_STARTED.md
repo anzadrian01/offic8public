@@ -1,67 +1,78 @@
 # Getting Started
 
-This guide describes the general setup sequence for an independent OFFIC8 instance.
+This guide introduces the public OFFIC8 edition and the steps for preparing your own instance.
 
-> The public repository is currently in its documentation-first release stage. The application source and a verified deployment manifest are not included in this initial commit. Do not deploy this repository as an application yet.
+The repository includes the application Worker, web interface, selected assets, agent learning resources, and an Android wrapper. Some large media packs and optional build artifacts are not included. Review the repository README before attempting a full mobile build.
 
 ## 1. Prepare an isolated environment
 
-Create a dedicated project for your OFFIC8 instance. Keep development, test, and production resources separate.
+You will need:
 
-Prepare:
-
-- A source-control repository for your deployment.
-- A runtime environment capable of running the OFFIC8 Worker application.
-- A database binding for application state.
-- An object-storage binding for uploaded files and generated outputs.
-- A secure place to store credentials and session secrets.
+- Node.js 20 or newer and npm.
+- A Cloudflare account for hosted deployment.
+- Git and the Wrangler CLI.
+- Your own D1 database and R2 bucket.
+- A secure place to store administrator and integration credentials.
 
 Use resources that you own or are explicitly authorized to administer.
 
-## 2. Plan your storage
+## 2. Get the code
 
-The application architecture uses two distinct storage roles:
+Clone the public repository and enter its directory:
 
-| Storage role | Typical use |
-| --- | --- |
-| Relational database | Agent settings, task metadata, configuration, and application records |
-| Object storage | Uploaded references, generated files, and other binary assets |
+```bash
+git clone https://github.com/anzadrian01/offic8public.git
+cd offic8public
+```
 
-Create separate development and production resources. Do not reuse a live database or storage bucket for experiments.
+## 3. Prepare local configuration
 
-## 3. Configure secrets
+Copy the example configuration files:
 
-Store credentials in your runtime's secret manager or encrypted environment bindings. Do not put them in source files, examples, screenshots, commit messages, or issue reports.
+```bash
+cp wrangler.example.toml wrangler.toml
+cp .dev.vars.example .dev.vars
+```
 
-Use unique values for administrative session signing, model-provider authentication, external integration authentication, and webhook verification.
+On Windows PowerShell:
 
-See [Configuration](CONFIGURATION.md) for a generic variable checklist.
+```powershell
+Copy-Item wrangler.example.toml wrangler.toml
+Copy-Item .dev.vars.example .dev.vars
+```
 
-## 4. Configure integrations
+Edit the local files with your own resource names and credentials. These local files are ignored by Git.
 
-Enable only the integrations you intend to use. For each one:
+## 4. Create storage resources
 
-1. Create or select an account that you control.
-2. Create credentials with the minimum required permissions.
-3. Add credentials to the runtime secret store.
-4. Configure non-secret identifiers separately.
-5. Test read-only access first.
-6. Enable write or publishing actions only after verifying the target account and permissions.
+Create a D1 database and an R2 bucket in your own account. Update the local bindings in `wrangler.toml` with your resource names and database identifier.
 
-## 5. Validate before launch
+Keep development, preview, and production resources separate. Do not point a test deployment at a live database or bucket.
 
-Before making an instance public:
+## 5. Run locally
 
-- Confirm that no development resources are bound to production.
-- Confirm that admin authentication is enabled.
-- Confirm that uploaded files are access-controlled as intended.
-- Confirm that logs do not expose credentials or private user data.
-- Test agent-to-agent delegation and task failure handling.
-- Test each integration independently.
-- Review public routes, CORS rules, and rate limits.
+Install dependencies and start the local Worker:
 
-## 6. Keep your deployment maintainable
+```bash
+npm install
+npx wrangler dev
+```
 
-Document your own resource names and operational procedures privately. Keep private deployment notes out of the public repository.
+Open the local address printed by Wrangler. Complete the administrator setup and configure only the integrations you intend to use.
 
-When updating the application, test changes in an isolated environment before promoting them to production.
+## 6. Test before deployment
+
+- Confirm administrator authentication works.
+- Confirm the D1 and R2 bindings point to your test resources.
+- Configure model connections using your own credentials.
+- Test each external integration independently.
+- Test uploads, generated outputs, and access controls.
+- Confirm logs do not expose credentials or private user data.
+
+## 7. Deploy
+
+When local testing is complete, follow [Deployment](DEPLOYMENT.md). Review [Configuration](CONFIGURATION.md) and [Security](SECURITY.md) before exposing your instance publicly.
+
+## Important
+
+This is a community-facing source distribution. Feature availability depends on the enabled modules and external integrations you configure. Review the code and configuration for your own security and operational requirements before using it with real users or sensitive data.
