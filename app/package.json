@@ -1,0 +1,16 @@
+{
+  "name": "offic8-android",
+  "version": "0.4.1",
+  "private": true,
+  "description": "Android wrapper (Capacitor) for the OFFIC8 web app",
+  "scripts": {
+    "add-android": "cap add android",
+    "sync": "cap sync android",
+    "patch": "node scripts/patch-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/cli": "9.1.0",
+    "@capacitor/core": "9.1.0"
+  }
+}

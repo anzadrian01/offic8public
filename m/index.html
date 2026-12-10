@@ -1,0 +1,530 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18110d">
+<link rel="manifest" href="/m/manifest.webmanifest"><link rel="icon" href="/m/icon-192.png"><link rel="apple-touch-icon" href="/m/icon-192.png">
+<title>OFFIC8 · Secretary</title>
+<style>
+:root{--bg:#18110d;--panel:#231a14;--card:#2d221a;--line:#3d2f24;--fg:#f6eee6;--mute:#bfae9e;--acc:#d9a35b;--me:#3b5f57;--bad:#e57373;--ok:#7cc6a4;--glass:rgba(28,19,13,.78)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+/* The scene video fills the screen (landscape video; in portrait it crops to the middle, where she stands). */
+.stage{position:fixed;inset:0;background:var(--stage,#2a1d14) var(--poster,none) var(--framing,47% center)/cover no-repeat;overflow:hidden}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--framing,47% center);opacity:0;transition:opacity .9s ease-in-out;pointer-events:none}
+.stage video.show{opacity:1}
+/* Android WebView draws a big play icon on paused videos (seen mid-transition): hide all native video UI here */
+.stage video::-webkit-media-controls,.stage video::-webkit-media-controls-overlay-play-button,.stage video::-webkit-media-controls-start-playback-button,.stage video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none;opacity:0!important}
+#top{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;z-index:3}
+.pill{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid rgba(217,163,91,.45);border-radius:999px;padding:6px 14px 6px 6px;backdrop-filter:blur(6px)}
+.pill img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center 8%;border:2px solid var(--acc);background:#000}
+.pill b{display:block;font-size:15.5px}.pill small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round{position:relative;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(217,163,91,.45);background:var(--glass);font-size:18px;display:grid;place-items:center;text-decoration:none;color:var(--fg);backdrop-filter:blur(6px)}
+.round .badge{position:absolute;top:-3px;right:-3px;margin:0}
+.badge{background:var(--acc);color:#1b1410;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
+#pack{position:fixed;top:calc(68px + env(safe-area-inset-top));left:12px;right:12px;z-index:3;background:var(--glass);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:6px 12px;font-size:12.5px;color:var(--mute)}
+#pack[hidden]{display:none}#pack i{display:block;height:3px;margin-top:5px;background:var(--acc);border-radius:2px;width:0;transition:width .3s}
+/* Chat floats at the bottom over her, like a dialogue box */
+#chat{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));max-height:min(36vh,360px);overflow:auto;padding:24px 12px 6px;z-index:2;-webkit-overflow-scrolling:touch;
+ -webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
+.msg{max-width:86%;margin:6px 0;padding:9px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.msg.me{margin-left:auto;background:rgba(59,95,87,.92);border-bottom-right-radius:4px}
+.msg.her{background:rgba(35,26,20,.9);border:1px solid rgba(217,163,91,.35);border-bottom-left-radius:4px}
+.msg small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.msg a{color:var(--acc)}.msg img,.msg video{max-width:100%;border-radius:10px;margin-top:6px;display:block}.msg audio{width:100%;margin-top:6px}
+.file{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;padding:7px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.15)}
+.file span{flex:1;min-width:120px;overflow-wrap:anywhere}
+.mini{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12.5px;text-decoration:none;color:var(--fg)}
+.typing{color:var(--fg);font-style:italic;margin:6px 2px;text-shadow:0 1px 3px #000}
+#chat .empty{color:var(--fg);text-shadow:0 1px 4px #000}
+#composer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:3}
+#composer textarea{flex:1;resize:none;max-height:120px;background:rgba(255,248,238,.96);color:#2a1d14;border:2px solid var(--acc);border-radius:24px;padding:10px 16px}
+#composer textarea::placeholder{color:#8a7563}
+#composer{flex-wrap:wrap}
+#chips{order:-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}#chips:empty{display:none}
+#chips span{display:inline-flex;align-items:center;gap:4px;max-width:100%;background:rgba(255,248,238,.96);color:#2a1d14;border:1.5px solid var(--acc);border-radius:16px;padding:3px 4px 3px 10px;font-size:13px}
+#chips span.ref{border-style:dashed}#chips span b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+#chips span button{width:22px!important;height:22px!important;border:0!important;background:none!important;font-size:13px!important;align-self:center!important;padding:0}
+#attMenu{position:absolute;left:12px;bottom:calc(100% - 4px);display:grid;gap:6px;background:rgba(255,248,238,.98);border:2px solid var(--acc);border-radius:14px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}#attMenu[hidden]{display:none}
+#attMenu label{display:block;color:#2a1d14;padding:8px 10px;border-radius:10px;font-size:14px;cursor:pointer}#attMenu label:active{background:rgba(0,0,0,.08)}#attMenu small{display:block;color:#8a7563;font-size:12px}
+#composer button{width:46px;height:46px;flex:none;align-self:flex-end;border:2px solid var(--acc);border-radius:50%;background:rgba(255,248,238,.96);font-size:18px;color:#2a1d14}
+#send{background:var(--acc)!important}
+#mic.rec{background:var(--bad)!important}
+/* Outputs: a panel that slides over the café */
+#out{position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(100vw,480px);background:rgba(24,17,13,.97);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s;padding-top:env(safe-area-inset-top)}
+#out.open{transform:none}
+.ohead{display:flex;align-items:center;justify-content:space-between;padding:12px}
+.ohead b{font-size:17px}
+#outBody{flex:1;overflow:auto;padding:0 12px 12px}
+.seg{display:flex;gap:6px;padding:0 12px 10px}.seg button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px}.seg button.on{border-color:var(--acc);color:var(--acc)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.item h4{margin:0 0 3px;font-size:14.5px}.item p{margin:4px 0;color:var(--mute);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.st{font-size:11.5px;padding:1px 7px;border-radius:8px;border:1px solid var(--line)}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:8px;margin:4px 4px 0 0}
+/* File viewer: opens over the right column in landscape, full screen when upright */
+#viewer{position:fixed;z-index:7;inset:0;background:rgba(20,14,10,.97);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#viewer[hidden]{display:none}
+#viewer .vhead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#viewer .vhead b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vbody{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:10px}
+#vbody img,#vbody video{max-width:100%;max-height:100%;border-radius:10px}
+#vbody iframe{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
+#vbody pre{width:100%;align-self:start;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0}
+@media(min-aspect-ratio:1/1){#viewer{inset:calc(66px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) auto;width:min(620px,50vw);border:1px solid rgba(217,163,91,.45);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);padding-top:0}}
+#sheet[hidden]{display:none}.th{display:flex;gap:10px;align-items:flex-start}.th img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none;background:#000}#sheet input[type=checkbox]{width:auto;margin:0;flex:none}#sheet .box{max-height:86vh;overflow:auto}.obar{margin:0 0 10px}.obar .mini.on{border-color:var(--acc);color:var(--acc)}.fld{display:block;width:100%;margin:6px 0;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}.menu{display:grid;gap:8px;margin-top:12px}.mbtn{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--fg);font-size:15px}.mbtn small{display:block;color:var(--mute);font-size:12px}.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13.5px}.hint{color:var(--mute);font-size:12.5px}.ah{margin:14px 0 6px}label.mini{cursor:pointer}#sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:end center;z-index:9}
+#sheet .box{background:var(--panel);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#sheet input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);margin:8px 0}
+.pri{background:var(--acc);color:#1b1410;border:0;border-radius:10px;padding:9px 14px;font-weight:600}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+/* Landscape (phone on its side, tablet, computer): she stays left of centre, chat is a column on the right */
+@media(min-aspect-ratio:1/1){
+ #chat{left:auto;right:12px;width:min(440px,40vw);top:calc(66px + env(safe-area-inset-top));max-height:none;bottom:calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ #chat>#msgs{margin-top:auto}
+ #composer{left:auto;right:12px;width:min(440px,40vw);padding-left:0;padding-right:0}
+ #top .pill{flex:0 1 340px}#top{justify-content:flex-end}#top .pill{margin-right:auto}
+ #pack{right:auto;width:min(420px,40vw)}
+}
+#al{position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(100vw,480px);background:rgba(24,17,13,.97);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s;padding-top:env(safe-area-inset-top)}#al.open{transform:none}
+#alBody{flex:1;overflow:auto;padding:0 12px 20px}#al .ohead{display:flex;align-items:center;justify-content:space-between;padding:12px}
+.aseg{display:flex;gap:6px;padding:0 12px 10px}.aseg button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px;font-size:13px}.aseg button.on{border-color:var(--acc);color:var(--acc)}
+#al .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}#al .fld{width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+#al .item p{color:var(--mute);font-size:13px;margin:4px 0}#al .item h4{margin:0}.hint{color:var(--mute);font-size:12.5px}
+#ring{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.1) 40%,rgba(0,0,0,.85)),var(--poster) var(--framing)/cover,#18110d;color:#fff;text-align:center;padding:calc(48px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}#ring[hidden]{display:none}
+#ring .rtop small{color:var(--acc)}#ring .rtop b{display:block;font-size:40px;margin:6px 0}#ring.alarm .rtop b{font-size:64px}#ring .rtop p{font-size:18px;margin:0}
+#ring.alarm .rcall,#ring.call .ralarm{display:none}
+#swipe{position:relative;height:84px;margin-top:12px;border-radius:42px;background:rgba(255,255,255,.22);touch-action:none}
+#swipe .ans,#swipe .dec{position:absolute;top:6px;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:28px}#swipe .ans{left:6px;background:#22a45d}#swipe .dec{right:6px;background:#d93b3b}
+#knob{position:absolute;left:calc(50% - 38px);top:4px;width:76px;height:76px;border-radius:50%;background:#fff8ee;color:#2a1d14;display:grid;place-items:center;font-size:30px;font-style:normal;transition:transform .2s;animation:nudge 1.4s infinite}#knob.drag{transition:none;animation:none}
+@keyframes nudge{0%,100%{margin-left:0}50%{margin-left:-8px}}
+.ralarm{display:flex;flex-direction:column;align-items:center;gap:16px}#ringStop{width:150px;height:150px;border-radius:50%;border:0;background:var(--acc);color:#2a1d14;font-size:26px;font-weight:700}
+#callBar[hidden]{display:none}#callBar .ctop{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;background:var(--glass);border:1px solid var(--acc);border-radius:16px;padding:8px 16px;text-align:center;backdrop-filter:blur(6px);min-width:200px}
+#callBar .ctop small{display:block;color:var(--mute)}#callBar .cbot{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:16px;z-index:6}
+#callEnd{background:#d93b3b;color:#fff;border:0;border-radius:28px;padding:0 26px;height:52px;font-size:17px;font-weight:600}
+body.incall #composer{display:none}body.incall #callBtn{background:#d93b3b}
+@media(max-width:420px){#top{gap:6px}#top .round{width:40px;height:40px;font-size:16px}}
+</style></head><body>
+<div class="stage" aria-hidden="true"><video id="v0" muted playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><video id="v1" muted playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video></div>
+<header id="top">
+ <div class="pill"><img id="face" alt=""><div style="min-width:0"><b id="who">Secretary</b><small id="mood">Online</small></div></div>
+ <button class="round" id="voiceBtn" title="Voice replies">🔇</button>
+ <button class="round" id="outBtn" title="Outputs: files and tasks">📂<span id="outN"></span></button>
+ <button class="round" id="callBtn" title="Hands-free talk">📞</button>
+ <button class="round" id="alBtn" title="Alarms, reminders and notes">⏰</button>
+ <button class="round" id="menuBtn" title="Settings">⚙</button>
+</header>
+<div id="pack" hidden><span id="packTxt"></span><i id="packBar"></i></div>
+<main id="chat"><div id="msgs"><div class="empty">Loading…</div></div></main>
+<aside id="out"><div class="ohead"><b>📂 Outputs</b><button class="round" id="outClose" title="Close">✕</button></div><div class="seg"><button data-s="files" class="on">Files</button><button data-s="tasks">Tasks</button></div><div id="outBody"></div></aside>
+<form id="composer" autocomplete="off"><div id="chips"></div><div id="attMenu" hidden><label>📎 File to work on<small>A workbook, document or photo for this request</small><input type="file" id="attIn" multiple hidden></label><label>🧷 Reference<small>A sample to copy the look or style of</small><input type="file" id="refIn" multiple hidden></label></div><button type="button" id="mic" title="Talk">🎤</button><button type="button" id="attach" title="Attach a file or a reference">📎</button><textarea id="txt" rows="1" placeholder="Say something…"></textarea><button id="send" title="Send">➤</button></form>
+<aside id="viewer" hidden><div class="vhead"><b id="vname">File</b><a class="round" id="vopen" target="_blank" rel="noopener" title="Open in a new tab">⤢</a><button class="round" id="vclose" title="Close">✕</button></div><div id="vbody"></div></aside>
+<aside id="al"><div class="ohead"><b>⏰ Alarms &amp; notes</b><button class="round" id="alClose" title="Close">✕</button></div><div class="aseg"><button data-a="alarms" class="on">Alarms</button><button data-a="calls">Calls &amp; reminders</button><button data-a="notes">Notes</button></div><div id="alBody"></div></aside>
+<div id="ring" hidden><div class="rtop"><small id="ringTop">OFFIC8 · incoming call</small><b id="ringWho">Secretary</b><p id="ringWhat"></p></div>
+ <div class="rbot"><div class="rcall"><small>‹ swipe left to answer · swipe right to decline ›</small><div id="swipe"><span class="ans">📞</span><span class="dec">✖</span><i id="knob">☎</i></div></div>
+ <div class="ralarm"><button id="ringStop">Stop</button><button id="ringSnooze" class="mini">Snooze 5 min</button></div></div></div>
+<div id="callBar" hidden><div class="ctop"><b id="callWho">Secretary</b> · <span id="callTime">0:00</span><small id="callHint">Connecting…</small></div><div class="cbot"><button id="callMute" class="round" title="Mute">🎙</button><button id="callEnd" title="End call">End call</button></div></div>
+<div id="sheet" hidden><div class="box"><b>⚙ Settings</b><p id="sheetMsg" style="color:var(--mute);font-size:13px"></p><div id="sheetBody"></div><div class="row"><button class="mini" id="sheetClose">Close</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,o={}){const r=await fetch(p,{credentials:'same-origin',...o,headers:{...(o.body&&typeof o.body==='string'?{'content-type':'application/json'}:{}),...(o.headers||{})}});const t=await r.text();let d;try{d=t?JSON.parse(t):{}}catch{d={error:'HTTP '+r.status}}if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d}
+const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+const size=n=>n>1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.round(n/1024)+' KB':(n||0)+' B';
+
+// ---- Theme: the character's videos, voice, colours, buttons and words (m/themes/<id>/theme.json) ----
+const THEMES='/m/themes/';
+let T=null;try{T=JSON.parse(localStorage.getItem('m-theme-json')||'null')}catch{}
+let themeId=localStorage.getItem('m-theme')||'secretary-cafe';if(T&&T.id!==themeId)T=null;
+async function fetchTheme(id){const t=await (await fetch(THEMES+id+'/theme.json',{cache:'no-cache'})).json();t.id=t.id||id;t.base=THEMES+id+'/';return t}
+const ico=k=>{const v=T?.buttons?.[k]||'';return /\.(png|svg|webp|jpe?g)$/i.test(v)?'<img src="'+esc(T.base+v)+'" alt="" style="width:22px;height:22px;object-fit:contain">':esc(v)};
+const tx=(k,d)=>T?.texts?.[k]||d;
+function applyTheme(t){T=t;const r=document.documentElement.style,c=t.colors||{};
+ for(const [k,v] of Object.entries(c))r.setProperty('--'+k,v);
+ r.setProperty('--poster','url('+t.base+(t.poster||'v/poster.jpg')+')');r.setProperty('--framing',t.framing||'47% center');
+ $('#face').src=t.base+(t.poster||'v/poster.jpg');$('#who').textContent=t.character||'Secretary';document.title='OFFIC8 · '+(t.character||'Secretary');
+ Object.assign(LABEL,t.moods||{});$('#txt').placeholder=tx('placeholder','Say something…');
+ $('#outBtn').innerHTML=ico('outputs')+'<span id="outN"></span>';$('#menuBtn').innerHTML=ico('settings');$('#send').innerHTML=ico('send');$('#attach').innerHTML=ico('attach')||'📎';$('#alBtn').innerHTML=ico('alarms')||'⏰';$('#callBtn').innerHTML=ico('call')||'📞';if(!rec)$('#mic').innerHTML=ico('mic');
+ if(typeof paintVoice==='function')paintVoice();
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',c.bg||'#18110d')}
+// ---- Video avatar: crossfade between two players ----
+const S={busy:false,speaking:false,listening:false};
+const LABEL={idle:'Online',greet:'Happy to see you!',listen:'Listening…',think:'Thinking…',talk:'Talking…',worry:'Something needs your attention'};
+const Av={vids:[$('#v0'),$('#v1')],front:0,cur:'',loop:{idle:1,listen:1,think:1,talk:1},
+ base(){return S.busy?'think':S.speaking?'talk':S.listening?'listen':'idle'},
+ set(m){if(this.cur===m)return;this.cur=m;$('#mood').textContent=LABEL[m]||'';const nx=this.vids[1-this.front],cu=this.vids[this.front];
+  nx.loop=Boolean(this.loop[m]);nx.onended=()=>{if(this.cur===m){this.cur='';this.set(this.base())}};nx.src=VURL[m]||vidUrl(m);
+  const go=()=>{nx.classList.add('show');cu.classList.remove('show');setTimeout(()=>{if(!cu.classList.contains('show'))cu.pause()},1000);this.front=1-this.front};
+  nx.play().then(go).catch(()=>{go()})},
+ settle(){this.set(this.base())}};
+// ---- Kept on the phone: avatar videos and the voice pack (downloaded once; only the first open is slow) ----
+const VIDS=['greet','idle','listen','think','talk','worry'],VURL={};
+const vidUrl=m=>!T?'':T.base+(T.videos?.[m]||'v/'+m+'.mp4')+'?v='+(T.version||'1');
+
+const STORE='offic8-m-media-v1';
+async function keep(url){if(!('caches' in window))return null;const c=await caches.open(STORE);let r=await c.match(url);
+ if(!r){const f=await fetch(url,{credentials:'same-origin'});if(!f.ok)throw Error('HTTP '+f.status);await c.put(url,f.clone());r=f}return r}
+async function localVideos(t=T,onStep=null){
+ // Old copies (earlier versions of this theme, or the pre-theme /m/v/ files) are dropped from the phone.
+ if('caches' in window){const c=await caches.open(STORE);for(const k of await c.keys()){const u=new URL(k.url);if(u.pathname.startsWith('/m/v/')||(u.pathname.startsWith(t.base+'v/')&&u.search!=='?v='+(t.version||'1')))await c.delete(k)}}
+ let n=0;for(const m of VIDS){const url=t.base+(t.videos?.[m]||'v/'+m+'.mp4')+'?v='+(t.version||'1');try{const r=await keep(url);if(r&&t===T)VURL[m]=URL.createObjectURL(await r.blob())}catch{}onStep&&onStep(++n,VIDS.length)}}
+let pack=null;try{pack=JSON.parse(localStorage.getItem('m-pack-'+themeId)||'null')}catch{}
+const clipFor=t=>pack?.lines?.find(l=>l.text===String(t||'').trim())?.url||null;
+function packShow(done,total,msg){const el=$('#pack');if(done>=total&&!msg){el.hidden=true;return}el.hidden=false;$('#packTxt').textContent=msg||('Getting her voice ready… '+done+'/'+total+' (first time only)');$('#packBar').style.width=Math.round(100*done/Math.max(1,total))+'%'}
+// Voice clips ship with the site as small files (/m/voice/<id>.m4a, made once from the server's voice).
+// The phone keeps them; greetings download first so the first hello is ready at once.
+const GREET_FIRST=['morning','afternoon','evening','late','there','thanks','howareyou','bye','byeNight','ack','ok'];
+async function loadPack(t=T){
+ try{navigator.storage?.persist?.()}catch{} // ask the phone not to clear what it keeps
+ let local=[];try{local=await (await fetch(t.base+'voice/index.json',{cache:'no-cache'})).json()}catch{}
+ let pk;try{pk=await api('/api/quick/pack/'+encodeURIComponent(t.agent||'secretary')+(t.voice?'?voice='+encodeURIComponent(t.voice):''))}catch{if(t===T&&!pack)return;pk=t===T?pack:null}
+ if(!pk)return;const have=new Set(local);for(const l of pk.lines)if(have.has(l.id))l.url=t.base+'voice/'+l.id+'.m4a';
+ localStorage.setItem('m-pack-'+t.id,JSON.stringify(pk));if(t===T)pack=pk;
+ if(!('caches' in window))return;
+ const c=await caches.open(STORE),urls=new Set(pk.lines.map(l=>l.url)),keepKey=k=>{const u=new URL(k.url);return u.pathname+u.search};
+ // Clips of this theme that are no longer in its pack (older words or voice), and pre-theme /m/voice/ clips, are dropped.
+ for(const k of await c.keys()){const key=keepKey(k),path=new URL(k.url).pathname;if(path.startsWith('/m/voice/')||((path.startsWith(t.base+'voice/')||(path.startsWith('/api/quick/voice/')&&key.includes('voice='+encodeURIComponent(t.voice||''))))&&!urls.has(key)&&!urls.has(path)))await c.delete(k)}
+ const pack0=pack;pack=pk;
+ const rank=l=>{const i=GREET_FIRST.indexOf(l.intent);return i<0?99:i};
+ const todo=[];for(const l of [...pk.lines].sort((x,y)=>rank(x)-rank(y)))if(!todo.includes(l.url)&&!(await c.match(l.url)))todo.push(l.url);if(t!==T)pack=pack0;
+ const total=urls.size;let done=total-todo.length,failed=0;if(todo.length)packShow(done,total);
+ // several at a time: the files are small
+ const work=todo.slice();await Promise.all(Array.from({length:6},async()=>{while(work.length){const u=work.shift();try{await keep(u)}catch{failed++}done++;packShow(done,total)}}));
+ if(failed){packShow(0,1,'⚠ '+failed+' voice clips could not be fetched; they will be tried again next time.');setTimeout(()=>{$('#pack').hidden=true},6000)}}
+async function boot(){
+ if(!T){try{T=await fetchTheme(themeId)}catch{themeId='secretary-cafe';T=await fetchTheme(themeId)}}
+ applyTheme(T);Av.set('greet');
+ localVideos().then(()=>{if(Av.cur==='greet'||!Av.cur)return;Av.cur='';Av.settle()});
+ // Refresh the theme in the background (new version = new videos next time).
+ fetchTheme(themeId).then(t=>{localStorage.setItem('m-theme-json',JSON.stringify(t));if(t.version!==T.version||JSON.stringify(t.colors)!==JSON.stringify(T.colors)){applyTheme(t);localVideos()}}).catch(()=>{});
+ loadHistory();refreshCount();loadPack();}
+
+// ---- Chat (this phone has its own conversation; the office chat is separate) ----
+let thread=localStorage.getItem('m-thread');
+if(!/^m-[a-z0-9]{6,24}$/i.test(thread||'')){thread='m-'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');localStorage.setItem('m-thread',thread)}
+const box=$('#msgs');
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https:\/\/[^\s<]+|\/api\/work-files\/[a-z0-9_-]+\/[0-9a-f-]{36})/gi,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+(u.startsWith('/api/')?'📎 file':u)+'</a>')}
+function fileId(u){const m=String(u||'').match(/\/api\/work-files\/([a-z0-9_-]+)\/([0-9a-f-]{36})/i);return m?{agent:m[1],id:m[2]}:null}
+function attHtml(a){const u=esc(a.url||'');const name=esc(a.name||a.caption||'file');const t=String(a.mime||a.type||'');
+ if(a.kind==='image'||/^image\//.test(t))return '<a href="'+u+'" data-name="'+name+'" target="_blank" rel="noopener"><img src="'+u+'" alt="'+name+'" loading="lazy"></a>';
+ if(a.kind==='audio'||/^audio\//.test(t))return '<audio controls preload="none" src="'+u+'"></audio>';
+ if(a.kind==='video'||/^video\//.test(t))return '<video controls playsinline preload="metadata" src="'+u+'"></video>';
+ return fileRow(a.url,a.name||a.caption)}
+function fileRow(url,name){const f=fileId(url);return '<div class="file"><span>📄 '+esc(name||'file')+'</span><a class="mini" href="'+esc(url)+'" target="_blank" rel="noopener">Open</a></div>'}
+function bubble(role,text,att=[],at=''){const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'her');d.innerHTML=md(text)+(att||[]).map(attHtml).join('')+(at?'<small>'+esc(when(at))+'</small>':'');box.append(d);return d}
+function toBottom(){const p=$('#chat');p.scrollTop=p.scrollHeight}
+async function loadHistory(){try{const h=await api('/api/chat/secretary/history?thread='+thread);box.innerHTML='';if(!h.length)box.innerHTML='<div class="empty">'+esc(tx('empty','Say hi 👋'))+'</div>';for(const m of h.slice(-60))bubble(m.role,m.text,m.attachments,m.created_at);toBottom()}catch(e){box.innerHTML='<div class="empty">⚠ '+esc(e.message)+'</div>'}}
+let voiceOn=localStorage.getItem('m-voice')!=='0'; // voice is on unless turned off
+function paintVoice(){$('#voiceBtn').innerHTML=T?ico(voiceOn?'voiceOn':'voiceOff'):(voiceOn?'🔊':'🔇')}paintVoice();
+$('#voiceBtn').onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('m-voice',voiceOn?'1':'0');paintVoice()};
+// One audio player for every reply. Phones only let a page play sound after a tap, so the first tap anywhere
+// "unlocks" this player with a silent sound; replies that arrive seconds later can then play.
+const player=new Audio();player.preload='auto';let spk=0,unlocked=false;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function unlockAudio(){if(unlocked)return;unlocked=true;try{player.src=SILENT;player.play().catch(()=>{unlocked=false})}catch{unlocked=false}}
+document.addEventListener('pointerdown',unlockAudio,true);document.addEventListener('keydown',unlockAudio,true);
+function hearBtn(url){let b=$('#hear');if(!b){b=document.createElement('button');b.id='hear';b.className='pri';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:8';document.body.append(b)}
+ b.textContent='▶ Tap to hear her';b.hidden=false;b.onclick=()=>{b.hidden=true;player.src=url;S.speaking=true;Av.settle();player.onended=player.onpause=()=>{S.speaking=false;Av.settle()};player.play().catch(()=>{})}}
+// Portable app: only the ready-made voice clips kept on the phone are spoken; no live text-to-speech.
+async function voiceBlob(text){const clip=clipFor(text);
+ if(clip){try{const r=await keep(clip)||await fetch(clip);if(r.ok)return await r.blob()}catch{}}
+ return null}
+async function speak(text,{keepMood}={}){if(!voiceOn||!text)return false;const my=++spk;
+ try{const blob=await voiceBlob(text);
+  if(!blob)return false
+  if(my!==spk)return false;const url=URL.createObjectURL(blob);player.pause();player.src=url;
+  if(!keepMood){S.speaking=true;Av.settle()}
+  const played=await new Promise(res=>{player.onended=()=>res(true);player.onpause=()=>res(true);player.onerror=()=>res(false);
+   player.play().catch(err=>{if(err&&err.name==='NotAllowedError'&&!keepMood)hearBtn(url);res(false)})});
+  return played}
+ catch{return false}finally{if(my===spk&&!keepMood){S.speaking=false;Av.settle()}}}
+// While a real answer is being worked on, she says a short ready-made line ("On it!") from the phone at once.
+let ackT=0;
+function ackSoon(ty){clearTimeout(ackT);const acks=(pack?.lines||[]).filter(l=>l.intent==='ack');if(!acks.length)return;
+ ackT=setTimeout(()=>{if(!S.busy)return;const a=acks[Math.floor(Math.random()*acks.length)];ty.textContent=(T?.character||'Secretary')+': “'+a.text+'” …';if(clipFor(a.text))speak(a.text,{keepMood:true})},1200)}
+// Files picked with 📎 wait as chips above the box and go with the next message.
+let pend=[];
+function chips(){$('#chips').innerHTML=pend.map((f,i)=>'<span class="'+(f.role==='reference'?'ref':'')+'">'+(f.role==='reference'?'🧷 ':'📎 ')+'<b>'+esc(f.name)+'</b>'+(f.url?'':' …')+'<button type="button" data-unpend="'+i+'" title="Remove">✕</button></span>').join('')}
+async function pick(input,role){const fs=[...input.files];input.value='';$('#attMenu').hidden=true;const ag=T?.agent||'secretary';
+ for(const f of fs){const p={name:f.name,role,mime:f.type,size:f.size,url:''};pend.push(p);chips();
+  try{const d=await upload(ag,f);p.url='/api/work-files/'+ag+'/'+d.id}catch(e){pend=pend.filter(x=>x!==p);alert(f.name+': '+e.message)}chips()}
+ txt.focus()}
+async function send(text){text=text.trim();if(pend.some(f=>!f.url)){alert('Still uploading — one moment.');return}
+ const files=pend.slice();if(!text&&files.length)text=files.some(f=>f.role==='reference')?'Here is a reference.':'Here are the files.';
+ if(!text||S.busy)return;pend=[];chips();if(box.querySelector('.empty'))box.innerHTML='';bubble('user',text,files.map(f=>({kind:/^image\//.test(f.mime)?'image':'file',name:(f.role==='reference'?'🧷 ':'')+f.name,url:f.url,mime:f.mime,size:f.size})),new Date().toISOString());toBottom();
+ S.busy=true;S.listening=false;Av.settle();const ty=document.createElement('div');ty.className='typing';ty.textContent=tx('thinking',(T?.character||'Secretary')+' is thinking…');box.append(ty);toBottom();ackSoon(ty);
+ try{const d=await api('/api/chat/secretary',{method:'POST',body:JSON.stringify({text,channel:'portable',thread,files:files.map(f=>({url:f.url,role:f.role}))})});clearTimeout(ackT);if(files.length)outLoaded.files=false;ty.remove();bubble('assistant',d.reply||'(no reply)',d.attachments||[],new Date().toISOString());
+  if(Array.isArray(d.tasks)&&d.tasks.length){const t=document.createElement('div');t.className='typing';t.textContent='📋 '+d.tasks.map(x=>(x.agent_id||x.agent||'agent')+(x.ok===false?' ✗':' ✓')).join(', ');box.append(t)}
+  toBottom();S.busy=false;
+  const worried=/\b(sorry|failed|error|problem|can't|cannot|unable|approval needed)\b/i.test(d.reply||'');
+  if(worried){Av.set('worry')}else if(!(await speak(d.reply))){Av.set('talk');setTimeout(()=>{if(Av.cur==='talk')Av.settle()},Math.min(6000,1500+String(d.reply||'').length*35))}
+  refreshCount();syncAlarms();if(d.attachments?.length)outLoaded.files=false}
+ catch(e){clearTimeout(ackT);ty.remove();bubble('assistant','⚠ '+e.message);S.busy=false;Av.set('worry')}}
+const txt=$('#txt');
+$('#attach').onclick=e=>{e.stopPropagation();$('#attMenu').hidden=!$('#attMenu').hidden};
+document.addEventListener('click',e=>{if(!e.target.closest('#attMenu,#attach'))$('#attMenu').hidden=true;const u=e.target.closest('[data-unpend]');if(u){pend.splice(+u.dataset.unpend,1);chips()}});
+$('#attIn').onchange=e=>pick(e.target,'input');$('#refIn').onchange=e=>pick(e.target,'reference');
+$('#composer').onsubmit=e=>{e.preventDefault();const v=txt.value;txt.value='';txt.style.height='';send(v)};
+txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('#composer').requestSubmit()}});
+txt.addEventListener('input',()=>{txt.style.height='';txt.style.height=Math.min(120,txt.scrollHeight)+'px'});
+txt.addEventListener('focus',()=>{S.listening=true;if(!S.busy)Av.settle()});txt.addEventListener('blur',()=>{S.listening=false;if(!S.busy)Av.settle()});
+// Voice message: record, transcribe, send
+let rec=null,chunks=[];
+$('#mic').onclick=async()=>{const b=$('#mic');
+ if(rec){rec.stop();return}
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){alert('This device cannot record audio here.');return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());b.classList.remove('rec');b.innerHTML=ico('mic');const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});rec=null;S.listening=false;S.busy=true;Av.settle();
+   try{const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':blob.type},body:blob});const d=await r.json();if(!r.ok||!d.text)throw Error(d.error||'Could not hear that.');S.busy=false;send(d.text)}catch(e){S.busy=false;bubble('assistant','⚠ '+e.message);Av.set('worry')}};
+  rec.start();b.classList.add('rec');b.innerHTML=ico('stop');S.listening=true;Av.settle()}catch(e){alert('Microphone: '+e.message)}};
+
+// ---- Outputs ----
+let seg='files';const outLoaded={};let agents=[];
+async function agentList(){if(agents.length)return agents;try{agents=(await api('/api/agents')).map(a=>({id:a.id,name:a.name}))}catch{agents=[{id:'secretary',name:'Secretary'}]}return agents}
+let scope='chat';const WB=/\.(xlsx|xlsm|csv|tsv)$/i;
+// Outputs show only this phone's chat: its files, uploads, reports and tasks.
+function obar(){return seg==='files'
+ ?'<div class="row obar"><label class="mini">⬆ Upload<input type="file" id="upFile" multiple hidden></label><button class="mini" data-oact="refresh">↻ Refresh</button></div>'
+ :'<div class="row obar"><button class="mini" data-oact="newtask">＋ New task</button><button class="mini" data-oact="refresh">↻ Refresh</button></div><div id="ntask"></div>'}
+async function attachToChat(files,text,from){try{await api('/api/chat/'+encodeURIComponent(T?.agent||'secretary')+'/attach',{method:'POST',body:JSON.stringify({thread,files,text,from})})}catch{}}
+let taskCache=[];
+function fileCard(f){const img=/^image\//.test(f.mime||'')||/\.(png|jpe?g|webp|gif)$/i.test(f.name);const fid=fileId(f.url);
+ return '<div class="item"><h4>'+(img?'🖼 ':'📄 ')+esc(f.name)+'</h4><p>'+esc(f.who||'')+(f.size?' · '+size(f.size):'')+' · '+esc(when(f.at))+'</p>'+(img?'<div class="thumbs"><img loading="lazy" src="'+esc(f.url)+'" alt=""></div>':'')
+ +'<div class="row"><a class="mini" href="'+esc(f.url)+'" target="_blank" rel="noopener">Open</a><a class="mini" href="'+esc(f.url)+'" download="'+esc(f.name)+'" data-dl="1">⬇ Download</a>'+(WB.test(f.name)?'<button class="mini" data-rep="'+esc(f.url)+'" data-rname="'+esc(f.name)+'">📊 Report</button>':'')+'</div></div>'}
+function taskCard(t,i){return '<details class="item"><summary><b>'+esc(t.title)+'</b><br><small>'+esc(t.agent_id)+' · <span class="st '+(t.status==='completed'?'ok':t.status==='failed'?'bad':'')+'">'+esc(t.status)+'</span> · '+esc(when(t.created_at))+'</small></summary><p>'+esc(t.result||t.error||t.instructions||'')+'</p><div class="row"><button class="mini" data-tcopy="'+i+'">📋 Copy</button><button class="mini" data-tagain="'+i+'">🔁 Run again</button></div></details>'}
+async function loadOut(force){const body=$('#outBody');if(outLoaded[seg+scope]&&!force)return;body.innerHTML=obar()+'<div class="empty">Loading…</div>';
+ try{let html='';
+  if(seg==='files'){let fs=[];
+   {const d=await api('/api/chat/'+encodeURIComponent(T?.agent||'secretary')+'/outputs?thread='+thread);fs=(d.files||[]).map(f=>({name:f.name,url:f.url,mime:f.mime,size:f.size,at:f.at,who:f.by==='you'?'You sent':f.by}))}
+   html=fs.length?fs.map(fileCard).join(''):'<div class="empty">No files in this chat yet. Upload one, or ask '+esc(T?.character||'the Secretary')+' for a report, a picture or a document.</div>'}
+  if(seg==='tasks'){taskCache=(await api('/api/chat/'+encodeURIComponent(T?.agent||'secretary')+'/outputs?thread='+thread)).tasks||[];
+   html=taskCache.length?taskCache.map(taskCard).join(''):'<div class="empty">No tasks from this chat yet. Tap “＋ New task”.</div>'}
+  body.innerHTML=obar()+html;outLoaded[seg+scope]=true;wireOut()}
+ catch(e){body.innerHTML=obar()+'<div class="empty">⚠ '+esc(e.message)+'</div>';wireOut()}}
+function wireOut(){const body=$('#outBody');
+ body.querySelectorAll('[data-oact="refresh"]').forEach(b=>b.onclick=()=>loadOut(true));
+ const up=body.querySelector('#upFile');if(up)up.onchange=async()=>{const fs=[...up.files];up.value='';const ag=T?.agent||'secretary',done=[];
+  for(const f of fs){try{const d=await upload(ag,f);done.push({name:f.name,url:'/api/work-files/'+ag+'/'+d.id,mime:f.type,size:f.size})}catch(e){alert(f.name+': '+e.message)}}
+  if(done.length){await attachToChat(done);loadHistory();txt.value='About '+done.map(f=>f.name).join(', ')+': '}loadOut(true)};
+ const nt=body.querySelector('[data-oact="newtask"]');if(nt)nt.onclick=()=>newTaskForm();}
+async function upload(agent,f){const r=await fetch('/api/work-files/'+encodeURIComponent(agent),{method:'POST',credentials:'same-origin',headers:{'content-type':f.type||'application/octet-stream','x-file-name':encodeURIComponent(f.name)},body:f});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Upload failed');return d}
+async function newTaskForm(){const box=$('#ntask');
+ box.innerHTML='<div class="item"><b>＋ New task for '+esc(T?.character||'the Secretary')+'</b><input id="ntTitle" class="fld" maxlength="180" placeholder="Title, e.g. Weekly sales summary"><textarea id="ntInst" class="fld" rows="4" placeholder="What should they do?"></textarea><label class="mini">📎 Attach files<input type="file" id="ntFiles" multiple hidden></label> <span id="ntN" class="st"></span><div class="row"><button class="pri" id="ntGo">Assign</button><button class="mini" id="ntX">Cancel</button><span id="ntSt"></span></div></div>';
+ $('#ntFiles').onchange=()=>{$('#ntN').textContent=$('#ntFiles').files.length+' file(s)'};$('#ntX').onclick=()=>{box.innerHTML=''};
+ $('#ntGo').onclick=async()=>{const agent=T?.agent||'secretary',title=$('#ntTitle').value.trim(),inst=$('#ntInst').value.trim(),st=$('#ntSt');if(!title||!inst){st.textContent='Add a title and what to do.';return}
+  $('#ntGo').disabled=true;st.textContent='Working… (can take a minute)';
+  try{const ids=[];for(const f of $('#ntFiles').files)ids.push((await upload(agent,f)).id);
+   const r=await api('/api/inbox',{method:'POST',body:JSON.stringify({agent,title,instructions:inst,file_ids:ids,thread})});st.textContent=r.ok===false?'⚠ '+(r.error||'Failed'):'✓ Done';loadHistory();setTimeout(()=>loadOut(true),800)}
+  catch(e){st.textContent='⚠ '+e.message;$('#ntGo').disabled=false}}}
+document.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-tcopy],[data-tagain]');if(!c)return;
+ const i=+(c.dataset.tcopy??c.dataset.tagain),t=taskCache[i];if(!t)return;const text=t.title+'\n\n'+(t.result||t.error||'');
+ if(c.dataset.tcopy!==undefined){try{await navigator.clipboard.writeText(text);c.textContent='Copied ✓'}catch{alert(text)}}
+ if(c.dataset.tagain!==undefined){if(!t.instructions){alert('This task has no instructions to repeat.');return}c.disabled=true;c.textContent='Working…';try{await api('/api/inbox',{method:'POST',body:JSON.stringify({agent:t.agent_id,title:t.title,instructions:t.instructions,thread})});loadHistory();c.textContent='Done ✓';loadOut(true)}catch(err){c.disabled=false;c.textContent='🔁 Run again';alert(err.message)}}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rep]');if(r){e.preventDefault();openSheet(null,'reports',{url:r.dataset.rep,name:r.dataset.rname})}});
+
+// ---- ⚙ Settings: account, Reports, API Management (view and test only) ----
+async function openSheet(msg,view='menu',pref=null){$('#sheet').hidden=false;$('#sheetMsg').textContent=msg||'';const b=$('#sheetBody');b.textContent='…';
+ let signed=false;try{signed=(await api('/api/admin/status')).authenticated}catch{}
+ if(view==='themes')return themesView(b);
+ if(view==='menu'||!signed&&view!=='reports'){
+  b.innerHTML=(signed?'<p>✅ Signed in. <button class="mini" id="logout">Sign out</button></p>':'<p>Sign in to use Reports with AI insights and API checks.</p><input id="pw" type="password" placeholder="OFFIC8 admin password" autocomplete="current-password"><button class="pri" id="login">Sign in</button> <span id="lerr" style="color:var(--bad)"></span>')
+   +'<div class="menu"><button class="mbtn" data-view="themes">🎨 Themes<small>Character, voice, videos and buttons</small></button><button class="mbtn" data-view="reports">📊 Reports<small>Turn a workbook into a PDF report</small></button><button class="mbtn" data-view="api">🔑 API Management<small>Models, tests and health check (view only)</small></button></div>';
+  if(signed)$('#logout').onclick=async()=>{await api('/api/admin/logout',{method:'POST',body:'{}'});openSheet()};
+  else $('#login').onclick=async()=>{try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('#pw').value})});openSheet('Signed in.')}catch(err){$('#lerr').textContent=err.message}};
+  b.querySelectorAll('[data-view]').forEach(x=>x.onclick=()=>openSheet(null,x.dataset.view));return}
+ if(view==='reports')return reportsView(b,pref,signed);
+ if(view==='api')return apiView(b);}
+async function themesView(b){b.innerHTML=back()+'<b>🎨 Themes</b><p class="hint">A theme is a character: videos, voice, colours and buttons. It downloads once and stays on this phone.</p><div id="thList" class="empty">Loading…</div>';
+ let list=[];try{list=await (await fetch(THEMES+'index.json',{cache:'no-cache'})).json()}catch(e){$('#thList').textContent='⚠ '+e.message;return}
+ $('#thList').className='';$('#thList').innerHTML=list.map(x=>'<div class="item th"><img src="'+esc(x.preview)+'" alt=""><div><b>'+esc(x.name)+'</b><p>'+(x.id===T.id?'✅ In use':'')+'</p><div class="row">'+(x.id===T.id?'':'<button class="pri" data-use="'+esc(x.id)+'">Use this theme</button>')+'</div><div class="hint" data-prog="'+esc(x.id)+'"></div></div></div>').join('');
+ b.querySelectorAll('[data-use]').forEach(x=>x.onclick=async()=>{const id=x.dataset.use,pg=b.querySelector('[data-prog="'+id+'"]');x.disabled=true;
+  try{pg.textContent='Getting the theme…';const t=await fetchTheme(id);
+   await localVideos(t,(n,k)=>{pg.textContent='Videos '+n+'/'+k+'…'});pg.textContent='Voice…';await loadPack(t);
+   localStorage.setItem('m-theme',id);localStorage.setItem('m-theme-json',JSON.stringify(t));pg.textContent='Ready ✓ Switching…';setTimeout(()=>location.reload(),500)}
+  catch(err){pg.textContent='⚠ '+err.message;x.disabled=false}})}
+function back(){return '<button class="mini" onclick="openSheet()">‹ Back</button> '}
+async function reportsView(b,pref,signed){
+ b.innerHTML=back()+'<b>📊 Reports</b><p class="hint">Choose an Excel (.xlsx) or CSV file. Every number is calculated exactly on this phone.</p>'
+  +(pref?'<p>📄 '+esc(pref.name)+'</p>':'<label class="mini">📂 Choose workbook<input type="file" id="rpF" accept=".xlsx,.xlsm,.csv,.tsv" hidden></label> <span id="rpN"></span>')
+  +'<input id="rpT" class="fld" maxlength="120" placeholder="Report title (optional)">'
+  +'<label class="chk"><input type="checkbox" id="rpAI"'+(signed?'':' disabled')+'> ✨ AI insights (the Analyst sees only the totals)'+(signed?'':' — sign in first')+'</label>'
+  +'<div class="row"><button class="pri" id="rpGo">Make the PDF</button><span id="rpSt"></span></div><div id="rpOut"></div>';
+ let file=null;const f=$('#rpF');if(f)f.onchange=()=>{file=f.files[0];$('#rpN').textContent=file?file.name:''};
+ $('#rpGo').onclick=async()=>{const st=$('#rpSt');$('#rpGo').disabled=true;st.textContent='Reading…';
+  try{const E=await import('/report-engine.js');let bytes,name;
+   if(pref){const r=await fetch(pref.url,{credentials:'same-origin'});if(!r.ok)throw Error('Could not load the file');bytes=new Uint8Array(await r.arrayBuffer());name=pref.name}
+   else{if(!file)throw Error('Choose a workbook first.');bytes=new Uint8Array(await file.arrayBuffer());name=file.name}
+   const wb=await E.readWorkbook(bytes,name);const sh=[...wb.sheets].sort((x,y)=>(x.hidden-y.hidden)||(y.rows.length-x.rows.length))[0];
+   const opts={...E.suggestOptions(sh),source:name};if($('#rpT').value.trim())opts.title=$('#rpT').value.trim();
+   st.textContent='Calculating…';let {spec,facts}=E.buildReport(sh,opts);
+   if($('#rpAI').checked){st.textContent='The Analyst is writing insights…';try{const r=await api('/api/reports/insights',{method:'POST',body:JSON.stringify({agent:'analyst',facts})});spec=E.withInsights(spec,r.insights,r.recommendations,r.by)}catch(err){st.textContent='Insights skipped: '+err.message}}
+   const pdf=await E.renderReportPdf(spec);const pname=String(spec.title||'Report').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80)+'.pdf';
+   const ag=T?.agent||'secretary',saved=await upload(ag,new File([pdf],pname,{type:'application/pdf'}));const url='/api/work-files/'+ag+'/'+saved.id;
+   await attachToChat([{name:pname,url,mime:'application/pdf',size:pdf.length}],'📊 Report ready: '+pname,'agent');loadHistory();
+   st.textContent='';$('#rpOut').innerHTML='<div class="item"><h4>✅ '+esc(pname)+'</h4><p>'+esc(facts.summary[0]||'')+'</p><div class="row"><a class="mini" href="'+url+'" target="_blank" rel="noopener">Open</a></div></div>'}
+  catch(err){st.textContent='⚠ '+err.message}finally{$('#rpGo').disabled=false}}}
+async function apiView(b){b.innerHTML=back()+'<b>🔑 API Management</b> <span class="hint">view only</span><div id="apiBody" class="empty">Loading…</div>';
+ try{const [models,keys]=await Promise.all([api('/api/registry'),api('/api/ai/keys-used').catch(()=>({}))]);
+  const kinds={chat:'💬 Chat',image:'🖼 Image',speech:'🔊 Speech',video:'🎬 Video',document:'📄 Documents'};
+  let h='<div class="row"><button class="pri" id="apiHealth">Health check (all chat models)</button><span id="apiHst"></span></div>';
+  for(const k of Object.keys(kinds)){const ms=models.filter(m=>m.category===k);if(!ms.length)continue;
+   h+='<h4 class="ah">'+kinds[k]+'</h4>'+ms.map(m=>'<div class="item"><b>'+esc(m.name||m.alias)+'</b><p>'+esc(m.provider)+' · '+esc(m.model)+(m.agents?.length?'<br>Used by: '+esc(m.agents.map(a=>a.agent||a).join(', ')):'')+'</p><div class="row"><button class="mini" data-test="'+esc(m.alias)+'">Test</button><span data-tres="'+esc(m.alias)+'"></span></div></div>').join('')}
+  const last=keys.last||{};if(Object.keys(last).length)h+='<h4 class="ah">🗝 Keys in use</h4><div class="item"><p>'+Object.entries(last).map(([k,v])=>esc(k.replace('|',' · '))+': '+esc(v.alias)).join('<br>')+'</p></div>';
+  $('#apiBody').className='';$('#apiBody').innerHTML=h;
+  $('#apiHealth').onclick=async()=>{const s=$('#apiHst');s.textContent='Checking…';try{const r=await api('/api/registry/health');s.innerHTML='✅ '+r.healthy.length+' ok'+(r.unhealthy.length?' · ⚠ '+r.unhealthy.map(u=>esc(u.model)+': '+esc(String(u.error).slice(0,80))).join('; '):'')}catch(err){s.textContent='⚠ '+err.message}};
+  b.querySelectorAll('[data-test]').forEach(x=>x.onclick=async()=>{const out=b.querySelector('[data-tres="'+x.dataset.test+'"]');out.textContent='Testing…';try{const r=await api('/api/registry/'+encodeURIComponent(x.dataset.test)+'/test',{method:'POST',body:'{}'});out.textContent=(r.healthy===false?'⚠ ':'✅ ')+(r.message||r.error||'ok')}catch(err){out.textContent='⚠ '+err.message}})}
+ catch(err){$('#apiBody').textContent=/sign-in/i.test(err.message)?'Sign in first (⚙ › Sign in).':'⚠ '+err.message}}
+
+async function refreshCount(){}
+$('#outBtn').onclick=()=>{$('#out').classList.add('open');loadOut(true)};$('#outClose').onclick=()=>$('#out').classList.remove('open');
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));seg=b.dataset.s;loadOut(true)});
+document.addEventListener('click',async e=>{
+ const ap=e.target.closest('[data-ap]');
+ if(ap){const act=ap.dataset.ap;if(act==='reject'&&!confirm('Reject this?'))return;ap.disabled=true;try{await api('/api/content/'+ap.dataset.id+'/'+act,{method:'POST',body:JSON.stringify({note:''})});if(act==='approve'){try{await api('/api/content/'+ap.dataset.id+'/publish',{method:'POST',body:JSON.stringify({})});alert('Approved and published ✓')}catch(pe){alert('Approved ✓ (publish: '+pe.message+')')}}loadOut(true);refreshCount()}catch(err){ap.disabled=false;if(/sign-in/i.test(err.message))openSheet('Sign in to approve.');else alert(err.message)}}});
+
+// ---- File viewer (files open inside the app: right column in landscape, full screen upright) ----
+const EXT=n=>(String(n||'').split('?')[0].match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||'';
+let vUrl=null;
+async function openViewer(url,name){
+ const v=$('#viewer'),body=$('#vbody');if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null}
+ $('#vname').textContent=name||'File';$('#vopen').href=url;
+ v.hidden=false;body.innerHTML='<div class="empty">Opening…</div>';
+ let e=EXT(name)||EXT(url);
+ try{
+  if(/^(mp4|webm|mov|m4v)$/.test(e)){body.innerHTML='<video controls autoplay playsinline src="'+esc(url)+'"></video>';return}
+  if(/^(mp3|wav|ogg|m4a|aac|opus)$/.test(e)){body.innerHTML='<audio controls autoplay src="'+esc(url)+'"></audio>';return}
+  const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw Error('Could not open the file ('+r.status+').');
+  const blob=await r.blob(),t=blob.type||'';vUrl=URL.createObjectURL(blob);
+  if(/^image\//.test(t)||/^(png|jpe?g|webp|gif|svg)$/.test(e))body.innerHTML='<img alt="" src="'+vUrl+'">';
+  else if(/pdf/.test(t)||e==='pdf')body.innerHTML='<iframe title="'+esc(name||'PDF')+'" src="'+vUrl+'"></iframe>';
+  else if(/^video\//.test(t))body.innerHTML='<video controls autoplay playsinline src="'+vUrl+'"></video>';
+  else if(/^audio\//.test(t))body.innerHTML='<audio controls autoplay src="'+vUrl+'"></audio>';
+  else if(/^text\/|json|csv|xml/.test(t)||/^(txt|md|csv|json|html?|xml|log)$/.test(e)){const txt=await blob.text();body.innerHTML='';const pre=document.createElement('pre');pre.textContent=txt.slice(0,200000);body.append(pre)}
+  else body.innerHTML='<div class="empty">This file cannot be shown here.<br><br><a class="pri" href="'+vUrl+'" download="'+esc(name||'file')+'">⤓ Download</a></div>'}
+ catch(err){body.innerHTML='<div class="empty">⚠ '+esc(err.message)+'</div>'}}
+function closeViewer(){$('#viewer').hidden=true;$('#vbody').innerHTML='';if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null}}
+$('#vclose').onclick=closeViewer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#viewer').hidden)closeViewer()});
+// Any link to an office file opens in the viewer (the ⤢ button still opens a new tab).
+document.addEventListener('click',e=>{const a=e.target.closest('a[href*="/api/work-files/"]');if(!a||a.id==='vopen'||e.ctrlKey||e.metaKey)return;e.preventDefault();
+ if(a.dataset.dl){(async()=>{const old=a.textContent;a.textContent='Saving…';try{const r=await fetch(a.getAttribute('href'),{credentials:'same-origin'});const u=URL.createObjectURL(await r.blob());const x=document.createElement('a');x.href=u;x.download=a.getAttribute('download')||'file';document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(err){alert(err.message)}a.textContent=old})();return}
+ const name=a.dataset.name||a.closest('.item')?.querySelector('h4')?.textContent.replace(/^\S+\s/,'')||a.closest('.file')?.querySelector('span')?.textContent.replace(/^\S+\s/,'')||a.querySelector('img')?.alt||'';
+ openViewer(a.getAttribute('href'),name.trim())},true);
+
+$('#menuBtn').onclick=()=>openSheet();$('#sheetClose').onclick=()=>{$('#sheet').hidden=true};
+
+boot();
+// ---- Calls, alarms, reminders and notes ----
+// In the OFFIC8 Secretary app (Android) the phone itself rings at the time, even when the app is closed:
+// swipe LEFT to answer, RIGHT to decline; alarms loop her voice until Stop. In a browser it rings only while this page is open.
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.nativePromise&&(CAP.isNativePlatform?CAP.isNativePlatform():CAP.platform==='android'));
+const nat=(m,o={})=>NATIVE?CAP.nativePromise('OfficeAlarm',m,o):Promise.reject(Error('Only in the OFFIC8 Secretary app'));
+let alarms=[],alSeg='alarms',webTimers=[];
+async function syncAlarms(){try{alarms=await api('/api/m/alarms?thread='+thread+(NATIVE?'&device=app':''))}catch{return}
+ if(NATIVE){try{await nat('sync',{thread,alarms:alarms.map(a=>({id:a.id,at_ms:a.at_ms,kind:a.kind,label:a.label,agenda:a.agenda,repeat:a.repeat}))})}catch{}}
+ else{webTimers.forEach(clearTimeout);webTimers=alarms.filter(a=>a.at_ms>Date.now()-20000&&a.at_ms-Date.now()<864e5).map(a=>setTimeout(()=>ringWeb(a),Math.max(0,a.at_ms-Date.now())))}
+ if($('#al').classList.contains('open')&&alSeg!=='notes')paintAl()}
+const REP={'':'Once',daily:'Every day',weekdays:'Weekdays'};
+function alItem(a){return '<div class="item"><h4>'+(a.kind==='alarm'?'⏰ ':'📞 ')+esc(a.when)+'</h4><p>'+esc(a.label||(a.kind==='alarm'?'Wake-up alarm':'Call'))+(a.repeat?' · '+REP[a.repeat]:'')+(a.agenda?' · tells your agenda':'')+'</p><div class="row"><button class="mini" data-aldel="'+a.id+'">✕ Remove</button></div></div>'}
+async function nativeBox(){if(!NATIVE)return '<div class="item"><p class="hint">In this browser, alarms ring only while this page is open. In the OFFIC8 Secretary app your phone rings even when the app is closed.</p><div class="row"><button class="mini" data-altest="call">📞 Test call</button><button class="mini" data-altest="alarm">⏰ Test alarm</button></div></div>';
+ let s={};try{s=await nat('status')}catch{}
+ const ok=s.notifications&&s.exact&&s.fullScreen&&s.overlay!==false&&s.battery&&s.mic,tick=v=>v?'✅':'⬜';
+ return '<div class="item"><b>'+(ok?'✅ Ready to ring':'Let the app ring your phone')+'</b><p>'+tick(s.notifications)+' Notifications · '+tick(s.exact)+' On-time alarms · '+tick(s.fullScreen)+' Ring screen · '+(s.overlay===undefined?'':tick(s.overlay)+' Show over apps · ')+tick(s.battery)+' Run in background · '+tick(s.mic)+' Microphone</p><div class="row">'+(ok?'':'<button class="pri" data-alsetup="1">Allow next step</button>')+'<button class="mini" data-altest="call">📞 Test call</button><button class="mini" data-altest="alarm">⏰ Test alarm</button></div></div>'}
+async function paintAl(){const b=$('#alBody');
+ document.querySelectorAll('.aseg button').forEach(x=>x.classList.toggle('on',x.dataset.a===alSeg));
+ if(alSeg==='notes'){b.innerHTML='<div class="item"><textarea id="noteTxt" class="fld" rows="3" placeholder="Write a note…"></textarea><div class="row"><button class="pri" id="noteAdd">Save note</button></div></div><div id="noteList" class="empty">Loading…</div>';
+  $('#noteAdd').onclick=async()=>{const t=$('#noteTxt').value.trim();if(!t)return;await api('/api/m/notes?thread='+thread,{method:'POST',body:JSON.stringify({text:t})});paintAl()};
+  try{const ns=await api('/api/m/notes?thread='+thread);$('#noteList').outerHTML=ns.length?ns.map(n=>'<div class="item"><p style="white-space:pre-wrap;color:var(--fg)">'+esc(n.text)+'</p><small class="hint">'+esc(when(n.created_at))+'</small><div class="row"><button class="mini" data-notedel="'+n.id+'">✕ Delete</button></div></div>').join(''):'<div class="empty">No notes yet. Write one, or tell '+esc(T?.character||'the Secretary')+' “note that…”.</div>'}catch(e){$('#noteList').textContent='⚠ '+e.message}
+  return}
+ const alarm=alSeg==='alarms',list=alarms.filter(a=>alarm?a.kind==='alarm':a.kind!=='alarm');
+ b.innerHTML=(await nativeBox())+(alarm
+  ?'<div class="item"><b>⏰ Wake me up at</b><div class="row"><input id="alTime" class="fld" type="time" value="06:00" style="width:auto"><select id="alRep" class="fld" style="width:auto"><option value="">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option></select></div><label class="row"><input type="checkbox" id="alAg" checked style="width:auto"> After Stop, tell me my agenda</label><div class="row"><button class="pri" id="alAdd">Set alarm</button></div></div>'
+  :'<div class="item"><b>📞 Call me</b><input id="clAbout" class="fld" placeholder="About… (e.g. supplier meeting)"><div class="row"><input id="clAt" class="fld" type="datetime-local" style="width:auto"><button class="pri" id="clAdd">Set</button></div><div class="row"><button class="mini" data-clin="15">in 15 min</button><button class="mini" data-clin="30">in 30 min</button><button class="mini" data-clin="60">in 1 hour</button></div><label class="row"><input type="checkbox" id="clAg" style="width:auto"> Tell me my agenda when I answer</label></div>')
+  +(list.length?list.map(alItem).join(''):'<div class="empty">'+(alarm?'No alarms. Or just say “wake me up at 6”.':'No calls or reminders. Or just say “call me in 15 minutes”.')+'</div>');
+ const add=async o=>{try{await api('/api/m/alarms?thread='+thread,{method:'POST',body:JSON.stringify(o)});await syncAlarms();paintAl()}catch(e){alert(e.message)}};
+ if(alarm)$('#alAdd').onclick=()=>add({kind:'alarm',at:$('#alTime').value,repeat:$('#alRep').value,agenda:$('#alAg').checked,label:'Wake up'});
+ else{const d=new Date(Date.now()+36e5);d.setMinutes(0);$('#clAt').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  $('#clAdd').onclick=()=>$('#clAt').value&&add({kind:'call',at:$('#clAt').value.replace('T',' '),label:$('#clAbout').value.trim(),agenda:$('#clAg').checked});
+  b.querySelectorAll('[data-clin]').forEach(x=>x.onclick=()=>add({kind:'call',in_minutes:+x.dataset.clin,label:$('#clAbout').value.trim(),agenda:$('#clAg').checked}))}}
+$('#alBtn').onclick=()=>{$('#al').classList.add('open');syncAlarms().then(paintAl);paintAl()};$('#alClose').onclick=()=>$('#al').classList.remove('open');
+document.querySelectorAll('.aseg button').forEach(x=>x.onclick=()=>{alSeg=x.dataset.a;paintAl()});
+document.addEventListener('click',async e=>{const t=e.target;
+ const del=t.closest('[data-aldel]');if(del){await api('/api/m/alarms/'+del.dataset.aldel+'?thread='+thread,{method:'DELETE'}).catch(()=>{});await syncAlarms();paintAl()}
+ const nd=t.closest('[data-notedel]');if(nd){await api('/api/m/notes/'+nd.dataset.notedel+'?thread='+thread,{method:'DELETE'}).catch(()=>{});paintAl()}
+ if(t.closest('[data-alsetup]')){try{await nat('setup')}catch(err){alert(err.message)}setTimeout(paintAl,800)}
+ const te=t.closest('[data-altest]');if(te){if(NATIVE){await nat('test',{kind:te.dataset.altest,seconds:5,label:te.dataset.altest==='alarm'?'Test alarm':'Test call'}).catch(err=>alert(err.message));te.textContent='Rings in 5 s… (lock the phone to see)'}else ringWeb({kind:te.dataset.altest,label:'Test'})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkLaunch();syncAlarms();if($('#al').classList.contains('open'))paintAl()}});
+
+// Browser ring screen (the app uses Android's own screen, which also works when the phone is locked).
+let ringAudio=null,ringT=0;
+function ringWeb(a){if(C||!$('#ring').hidden)return;const call=a.kind!=='alarm',r=$('#ring');$('#al').classList.remove('open');
+ r.hidden=false;r.className=call?'call':'alarm';
+ $('#ringWho').textContent=call?(T?.character||'Secretary'):new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ $('#ringWhat').textContent=call?(a.label||'Incoming call'):'⏰ '+(a.label||'Time to wake up');$('#ringTop').textContent=call?'OFFIC8 · incoming call':(T?.character||'Secretary');
+ ringAudio=new Audio(T?.base+(T?.sounds?.[call?'ring':'alarm']||(call?'voice/ring.m4a':'voice/wake.m4a')));ringAudio.loop=true;ringAudio.play().catch(()=>{});
+ navigator.vibrate?.([700,600,700,1600,700,600,700]);
+ const end=how=>{clearTimeout(ringT);ringAudio?.pause();ringAudio=null;navigator.vibrate?.(0);r.hidden=true;
+  if(how==='answer'||(how==='stop'&&a.agenda))startCall({id:a.id,kind:a.kind,label:a.label,agenda:!!a.agenda});
+  if(how==='snooze')api('/api/m/alarms?thread='+thread,{method:'POST',body:JSON.stringify({kind:a.kind,in_minutes:5,label:a.label,agenda:a.agenda})}).then(syncAlarms).catch(()=>{})};
+ $('#ringStop').onclick=()=>end('stop');$('#ringSnooze').onclick=()=>end('snooze');
+ clearTimeout(ringT);ringT=setTimeout(()=>end('timeout'),call?60000:15*60000);
+ // Swipe: left = answer, right = decline.
+ const k=$('#knob'),tr=$('#swipe');let x0=null,dx=0;k.style.transform='';
+ k.onpointerdown=e=>{x0=e.clientX;k.setPointerCapture(e.pointerId);k.classList.add('drag')};
+ k.onpointermove=e=>{if(x0===null)return;const m=tr.clientWidth/2-k.clientWidth/2;dx=Math.max(-m,Math.min(m,e.clientX-x0));k.style.transform='translateX('+dx+'px)'};
+ k.onpointerup=k.onpointercancel=()=>{if(x0===null)return;x0=null;k.classList.remove('drag');const m=tr.clientWidth/2-k.clientWidth/2;
+  if(dx<=-m*.7)end('answer');else if(dx>=m*.7)end('decline');else k.style.transform='';dx=0}}
+
+// Hands-free call: she speaks, then listens (stops after ~1.3 s of silence), you talk, she answers… Say “bye” or tap End.
+let C=null;
+function callHint(s){$('#callHint').textContent=s}
+async function startCall(info){if(C)return;unlockAudio();
+ C={on:true,t0:Date.now(),muted:false};document.body.classList.add('incall');$('#callBar').hidden=false;$('#callWho').textContent=T?.character||'Secretary';
+ C.tick=setInterval(()=>{const s=Math.floor((Date.now()-C.t0)/1000);$('#callTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
+ try{C.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){callHint('⚠ Microphone not allowed: '+e.message);setTimeout(endCall,2500);return}
+ if(info)await callTurn(info.kind==='alarm'?'⏰ (stopped the alarm)':'📞 (answered your call)',{call:info});
+ else{callHint('Say something…')}
+ while(C&&C.on){
+  const blob=await listenOnce();if(!C||!C.on)break;if(!blob)continue;
+  callHint('Got it…');S.busy=true;Av.settle();let heard='';
+  try{const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':blob.type},body:blob});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Could not hear that');heard=String(d.text||'').trim()}catch(e){S.busy=false;Av.settle();callHint(e.message+' — say it again');continue}
+  S.busy=false;if(!heard||/^(\W+|thank you\.?)$/i.test(heard))continue;
+  const bye=/\b(bye|goodbye|end (the )?call|hang up|paalam|that'?s all)\b/i.test(heard);
+  await callTurn(heard);if(bye)break}
+ endCall()}
+async function callTurn(text,extra={}){if(!C)return;bubble('user',text,[],new Date().toISOString());toBottom();S.busy=true;Av.settle();callHint('Thinking…');
+ try{const d=await api('/api/chat/secretary',{method:'POST',body:JSON.stringify({text,channel:'portable',thread,call_mode:true,...extra})});
+  S.busy=false;bubble('assistant',d.reply||'',d.attachments||[],new Date().toISOString());toBottom();syncAlarms();
+  if(C&&C.on)await callSay(d.reply||'')}
+ catch(e){S.busy=false;Av.set('worry');callHint('⚠ '+e.message)}}
+// Her voice: a ready-made clip when there is one, otherwise spoken by the server in the theme's voice.
+async function callSay(text){if(!text||!C)return;callHint('Talking…');
+ let blob=await voiceBlob(text);
+ if(!blob){try{const r=await fetch('/api/speak/'+encodeURIComponent(T?.agent||'secretary'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,voice:T?.voice||''})});if(r.ok)blob=await r.blob()}catch{}}
+ if(!blob||!C)return;const url=URL.createObjectURL(blob);player.pause();player.src=url;S.speaking=true;Av.settle();
+ await new Promise(res=>{player.onended=player.onpause=player.onerror=()=>res();player.play().catch(()=>res())});
+ S.speaking=false;Av.settle();URL.revokeObjectURL(url)}
+function listenOnce(){return new Promise(resolve=>{if(!C?.stream)return resolve(null);
+ const type=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(x=>window.MediaRecorder?.isTypeSupported?.(x))||'';
+ const rec=new MediaRecorder(C.stream,type?{mimeType:type}:undefined),chunks=[];C.rec=rec;
+ const ctx=new (window.AudioContext||window.webkitAudioContext)(),src=ctx.createMediaStreamSource(C.stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);
+ let spoke=false,quiet=0,t0=Date.now(),raf;
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{cancelAnimationFrame(raf);ctx.close().catch(()=>{});if(C)C.rec=null;S.listening=false;Av.settle();resolve(spoke&&chunks.length?new Blob(chunks,{type:rec.mimeType||type||'audio/webm'}):null)};
+ const tick=()=>{if(!C||!C.on){if(rec.state!=='inactive')rec.stop();return}
+  an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const lv=C.muted?0:Math.sqrt(s/buf.length),now=Date.now();
+  if(lv>0.02){if(!spoke)callHint('Listening…');spoke=true;quiet=0}else if(spoke){quiet||=now;if(now-quiet>1300){rec.stop();return}}
+  if(now-t0>(spoke?60000:30000)){rec.stop();return}raf=requestAnimationFrame(tick)};
+ rec.start();S.listening=true;Av.settle();callHint(C.muted?'Muted':'Your turn — talk');tick()})}
+function endCall(){if(!C)return;C.on=false;clearInterval(C.tick);try{if(C.rec&&C.rec.state!=='inactive')C.rec.stop()}catch{}C.stream?.getTracks().forEach(t=>t.stop());player.pause();
+ C=null;S.speaking=S.listening=S.busy=false;document.body.classList.remove('incall');$('#callBar').hidden=true;Av.settle()}
+$('#callBtn').onclick=()=>C?endCall():startCall(null);$('#callEnd').onclick=endCall;
+$('#callMute').onclick=()=>{if(!C)return;C.muted=!C.muted;$('#callMute').textContent=C.muted?'🔇':'🎙';callHint(C.muted?'Muted':'Your turn — talk')};
+// The app was opened by answering a call (or stopping an alarm that tells the agenda).
+async function checkLaunch(){if(!NATIVE)return;try{const r=await nat('getLaunch');if(r&&r.call){const a=JSON.parse(r.call);
+ // A one-time call or alarm that was answered is done: take it off the list so no phone rings for it again.
+ if(!a.repeat&&a.id&&!/^test-|-s\d+$/.test(a.id))api('/api/m/alarms/'+encodeURIComponent(a.id)+'?thread='+thread,{method:'DELETE'}).catch(()=>{});
+ setTimeout(()=>startCall({id:a.id,kind:a.kind,label:a.label||'',agenda:!!a.agenda}),600)}}catch{}}
+if(NATIVE&&CAP.addListener)try{CAP.addListener('OfficeAlarm','callAnswered',()=>checkLaunch())}catch{}
+setTimeout(()=>{syncAlarms();checkLaunch()},1500);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
+</script></body></html>

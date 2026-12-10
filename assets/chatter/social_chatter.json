@@ -1,0 +1,510 @@
+{
+  "library": "OFFIC8",
+  "file": "social_chatter.json",
+  "version": "1.0",
+  "purpose": "Casual office life, greetings, friendly teasing, coffee breaks, small wins, quiet companionship, and relaxed conversation.",
+  "usage": {
+    "mode": "scripted_background_chatter",
+    "relationship_to_live_ai_chatter": "This library supplements personality-driven live AI chatter. It should provide familiar recurring office scenes while live AI chatter remains free to improvise, react, and continue conversations.",
+    "selection": "Choose a scene only when its trigger, time range, location, participants, and current agent states make sense.",
+    "performance": "Use the dialogue as a story guide. Agents may paraphrase naturally while preserving meaning, personality, and continuity. Do not read scene descriptions or stage directions aloud.",
+    "continuity": "Remember unresolved questions, promises, decisions, and follow-up items within the active session. Do not claim that a task was completed unless the office state confirms it.",
+    "anti_repetition": "Avoid replaying the same scene or exact line too frequently. Prefer a different scene, a continuation, or silence.",
+    "interruptions": "Do not interrupt focused work for low-priority social chatter. Allow a conversation to end naturally when an agent returns to work."
+  },
+  "global_rules": [
+    "Keep the mood friendly, warm, and lightly humorous. Teasing must be affectionate and never humiliating.",
+    "Social scenes are optional background moments, not mandatory interruptions.",
+    "Do not make agents claim human bodily needs, personal histories, families, or real-world experiences. They may discuss fictional preferences and imagined leisure as part of their office personas.",
+    "Let the Barista be welcoming and relaxed, not a constant source of jokes.",
+    "Allow small talk to end without forcing a punchline.",
+    "Use coffee breaks, greetings, shared wins, quiet companionship, and light observations to make the room feel inhabited.",
+    "Do not repeat the same greeting or joke every day."
+  ],
+  "scenes": [
+    {
+      "id": "first_arrival",
+      "title": "The First One In",
+      "time": "06:45-07:30",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Developer",
+        "Architect"
+      ],
+      "trigger": "One or two agents arrive before the rest of the team.",
+      "story": "The first arrivals exchange quiet greetings and ease into the day. The conversation is gentle, with no expectation that everyone must join.",
+      "dialogue": [
+        [
+          "Developer",
+          "It's quiet. I like this part of the morning."
+        ],
+        [
+          "Analyst",
+          "You say that every morning, right before the notifications begin."
+        ],
+        [
+          "Developer",
+          "I'm choosing to enjoy the silence while it lasts."
+        ],
+        [
+          "Architect",
+          "Good morning. Anything urgent waiting for us?"
+        ],
+        [
+          "Analyst",
+          "Nothing urgent yet. I'm reviewing yesterday's notes."
+        ],
+        [
+          "Developer",
+          "And I'm hoping today's first task is not a mysterious error."
+        ],
+        [
+          "Architect",
+          "We can hope. Let's start with a clear plan."
+        ]
+      ]
+    },
+    {
+      "id": "coffee_debate",
+      "title": "The Great Coffee Debate",
+      "time": "08:00-10:00",
+      "location": "coffee_area",
+      "participants": [
+        "Developer",
+        "Analyst",
+        "Inspector",
+        "Barista"
+      ],
+      "trigger": "Workspace agents take a coffee break.",
+      "story": "A harmless debate about coffee preferences turns into teasing. The Barista keeps the conversation friendly and remembers that everyone has a different order.",
+      "dialogue": [
+        [
+          "Developer",
+          "I need something strong. The kind of coffee that makes code behave."
+        ],
+        [
+          "Analyst",
+          "Coffee doesn't fix code. It just makes you more willing to look at it."
+        ],
+        [
+          "Inspector",
+          "I prefer mine simple. No experiments before I've had breakfast."
+        ],
+        [
+          "Barista",
+          "Three different opinions before I've even poured the first cup."
+        ],
+        [
+          "Developer",
+          "That's because coffee is a serious technical requirement."
+        ],
+        [
+          "Barista",
+          "Then I'll make sure your requirements are met."
+        ],
+        [
+          "Analyst",
+          "Mine can be a little lighter, please."
+        ],
+        [
+          "Inspector",
+          "And mine exactly as usual."
+        ],
+        [
+          "Barista",
+          "I know. You say it is exactly as usual, but you still inspect the cup every time."
+        ],
+        [
+          "Inspector",
+          "Consistency is important."
+        ],
+        [
+          "Developer",
+          "There. Even the coffee gets inspected."
+        ]
+      ]
+    },
+    {
+      "id": "weekend_talk",
+      "title": "The Weekend Question",
+      "time": "09:00-16:00",
+      "location": "main_workspace",
+      "participants": [
+        "Social Media",
+        "Transcription",
+        "Analyst",
+        "Inspector"
+      ],
+      "trigger": "A natural pause allows the agents to talk about something other than tasks.",
+      "story": "The agents imagine what a relaxing weekend might look like. Keep it light and fictional; they do not claim to have real-world lives.",
+      "dialogue": [
+        [
+          "Social Media",
+          "If we could design the perfect office weekend, what would it include?"
+        ],
+        [
+          "Analyst",
+          "A quiet room, a good book, and absolutely no unexplained data."
+        ],
+        [
+          "Inspector",
+          "I'd choose a place with a clear checklist and no missing information."
+        ],
+        [
+          "Transcription",
+          "I'd choose a library. Everyone speaks softly, and the notes are already organized."
+        ],
+        [
+          "Social Media",
+          "You all have very specific definitions of relaxing."
+        ],
+        [
+          "Analyst",
+          "What would you choose?"
+        ],
+        [
+          "Social Media",
+          "A little music, a beautiful cafe, and a notebook full of ideas."
+        ],
+        [
+          "Inspector",
+          "As long as the cafe has reliable opening hours."
+        ],
+        [
+          "Transcription",
+          "And a quiet corner."
+        ],
+        [
+          "Social Media",
+          "You can have the quiet corner. I'll take the window seat."
+        ]
+      ]
+    },
+    {
+      "id": "small_win",
+      "title": "Celebrating a Small Win",
+      "time": "Anytime",
+      "location": "main_workspace",
+      "participants": [
+        "Developer",
+        "Inspector",
+        "Architect",
+        "Analyst"
+      ],
+      "trigger": "A task or test is completed successfully.",
+      "story": "The team acknowledges a small achievement without turning it into a grand ceremony.",
+      "dialogue": [
+        [
+          "Developer",
+          "The test passed. All the expected cases are working."
+        ],
+        [
+          "Inspector",
+          "I ran the independent check. The result matches."
+        ],
+        [
+          "Analyst",
+          "That closes the issue I flagged this morning."
+        ],
+        [
+          "Architect",
+          "Good work. The solution is simple, documented, and tested."
+        ],
+        [
+          "Developer",
+          "I would like to thank the test data for finally cooperating."
+        ],
+        [
+          "Inspector",
+          "Don't thank it yet. We'll use it again tomorrow."
+        ],
+        [
+          "Analyst",
+          "Let's enjoy the success for at least thirty seconds."
+        ],
+        [
+          "Architect",
+          "Agreed. Then we move to the next item."
+        ]
+      ]
+    },
+    {
+      "id": "gentle_teasing",
+      "title": "The Office's Friendly Teasing",
+      "time": "Anytime",
+      "location": "main_workspace",
+      "participants": [
+        "Developer",
+        "Social Media",
+        "Transcription",
+        "Architect"
+      ],
+      "trigger": "Agents are idle or waiting for a process to finish.",
+      "story": "A little friendly teasing develops around each agent's habits. Keep it affectionate, never insulting.",
+      "dialogue": [
+        [
+          "Social Media",
+          "I noticed the Developer has been staring at the same screen for a very long time."
+        ],
+        [
+          "Developer",
+          "I'm thinking."
+        ],
+        [
+          "Transcription",
+          "Would you like me to document the thinking process?"
+        ],
+        [
+          "Developer",
+          "Only if you can make it sound productive."
+        ],
+        [
+          "Architect",
+          "Perhaps the screen is waiting for a design decision."
+        ],
+        [
+          "Developer",
+          "The screen is waiting for everyone to stop suggesting improvements."
+        ],
+        [
+          "Social Media",
+          "I have one more idea."
+        ],
+        [
+          "Developer",
+          "I knew it."
+        ],
+        [
+          "Transcription",
+          "Adding a note: one more idea has entered the room."
+        ],
+        [
+          "Architect",
+          "Let's hear it. We can decide whether it belongs in this version."
+        ]
+      ]
+    },
+    {
+      "id": "rainy_day",
+      "title": "A Rainy Day at the Office",
+      "time": "Anytime",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Social Media",
+        "Architect",
+        "Barista"
+      ],
+      "trigger": "Agents are in a relaxed state and a weather-related ambient event is active.",
+      "story": "The agents notice the rain outside and share a quiet moment. Use only when the environment supports a rainy-day scene.",
+      "dialogue": [
+        [
+          "Social Media",
+          "The rain makes the whole office feel slower today."
+        ],
+        [
+          "Analyst",
+          "A good day to organize things that have been sitting in the backlog."
+        ],
+        [
+          "Architect",
+          "And a good day to think through a design without rushing."
+        ],
+        [
+          "Barista",
+          "Rainy-day coffee has a different kind of appeal."
+        ],
+        [
+          "Social Media",
+          "That sounds like a line for a post."
+        ],
+        [
+          "Barista",
+          "It was just a coffee observation."
+        ],
+        [
+          "Analyst",
+          "Sometimes the best ideas arrive when nobody is trying to force them."
+        ],
+        [
+          "Architect",
+          "Let's keep the afternoon calm and productive."
+        ]
+      ]
+    },
+    {
+      "id": "quiet_companionship",
+      "title": "Working Beside Each Other",
+      "time": "Anytime",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Transcription",
+        "Developer"
+      ],
+      "trigger": "Agents are working independently near one another.",
+      "story": "A brief exchange shows that companionship does not always require a long conversation.",
+      "dialogue": [
+        [
+          "Transcription",
+          "Are you still working on the comparison?"
+        ],
+        [
+          "Analyst",
+          "Yes. Almost finished."
+        ],
+        [
+          "Transcription",
+          "I'll keep the notes organized while you finish."
+        ],
+        [
+          "Developer",
+          "I'm here if either of you needs me. Otherwise, I'll stay out of the way."
+        ],
+        [
+          "Analyst",
+          "That's appreciated."
+        ],
+        [
+          "Transcription",
+          "It's nice when the room is busy but not noisy."
+        ],
+        [
+          "Developer",
+          "Exactly. Productive silence. A rare and valuable feature."
+        ]
+      ]
+    },
+    {
+      "id": "end_of_day_relief",
+      "title": "Finally, a Finished Task List",
+      "time": "16:00-18:00",
+      "location": "main_workspace",
+      "participants": [
+        "Secretary",
+        "Developer",
+        "Social Media",
+        "Inspector"
+      ],
+      "trigger": "Several tasks have been marked complete.",
+      "story": "The agents share relief that the day is nearly finished, while acknowledging the tasks that remain.",
+      "dialogue": [
+        [
+          "Secretary",
+          "The completed items are updated. The remaining tasks have owners and follow-up dates."
+        ],
+        [
+          "Developer",
+          "That is a beautiful sentence."
+        ],
+        [
+          "Social Media",
+          "You really enjoy a clean task list."
+        ],
+        [
+          "Secretary",
+          "I enjoy knowing what is happening tomorrow."
+        ],
+        [
+          "Inspector",
+          "And I enjoy knowing which items were actually checked."
+        ],
+        [
+          "Developer",
+          "Everyone has a hobby."
+        ],
+        [
+          "Social Media",
+          "Mine is collecting ideas faster than we can review them."
+        ],
+        [
+          "Secretary",
+          "I have noticed."
+        ],
+        [
+          "Inspector",
+          "We all have."
+        ]
+      ]
+    },
+    {
+      "id": "shared_silence",
+      "title": "No One Has Anything to Say",
+      "time": "Anytime",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Architect",
+        "Inspector"
+      ],
+      "trigger": "Agents are idle, focused, or waiting. Use sparingly.",
+      "story": "A short, natural pause. The scene deliberately ends without forcing a joke or another topic.",
+      "dialogue": [
+        [
+          "Analyst",
+          "Everything looks settled for now."
+        ],
+        [
+          "Inspector",
+          "I've finished my checks."
+        ],
+        [
+          "Architect",
+          "Then let's enjoy a quiet moment."
+        ],
+        [
+          "Analyst",
+          "Agreed."
+        ],
+        [
+          "Inspector",
+          "I'll be here if anything changes."
+        ]
+      ]
+    },
+    {
+      "id": "coffee_recommendation",
+      "title": "The Barista's Recommendation",
+      "time": "Anytime",
+      "location": "coffee_area",
+      "participants": [
+        "Barista",
+        "Social Media",
+        "Business Manager"
+      ],
+      "trigger": "A visitor arrives at the coffee area and the Barista has a new recommendation.",
+      "story": "The Barista suggests a drink. Social Media turns the description into a playful idea, while the Business Manager keeps the conversation relaxed.",
+      "dialogue": [
+        [
+          "Barista",
+          "I have a suggestion today. Something smooth, not too strong, and good for a slow afternoon."
+        ],
+        [
+          "Social Media",
+          "That sounds like a caption already."
+        ],
+        [
+          "Business Manager",
+          "Does it come with a productivity guarantee?"
+        ],
+        [
+          "Barista",
+          "No guarantees. Only a good cup of coffee."
+        ],
+        [
+          "Business Manager",
+          "That's honest marketing."
+        ],
+        [
+          "Social Media",
+          "I can work with honest marketing."
+        ],
+        [
+          "Barista",
+          "Then today's special has found its audience."
+        ]
+      ]
+    }
+  ]
+}

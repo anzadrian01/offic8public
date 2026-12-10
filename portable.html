@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141a22">
+<title>OFFIC8 Portable</title>
+<style>
+:root{--bg:#0f141b;--panel:#161d27;--card:#1d2632;--line:#2a3646;--fg:#e6edf4;--mut:#93a4b6;--acc:#1f8f8a;--me:#1f8f8a33;--err:#e0806f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+/* top bar */
+#top{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+#brand{font-weight:800;letter-spacing:.06em;font-size:13px;white-space:nowrap}
+#agents{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
+#agents::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c,#4f7f6f)}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card));font-weight:700}
+/* mobile tabs */
+#tabs{display:none;flex:none;border-bottom:1px solid var(--line);background:var(--panel)}
+#tabs button{flex:1;padding:10px;border:0;background:none;font-weight:600;color:var(--mut)}
+#tabs button.on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--acc)}
+#tabs b{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px}
+#tabs b:empty{display:none}
+/* layout */
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,420px) 1fr}
+#msg,#out{min-height:0;display:flex;flex-direction:column}
+#msg{border-right:1px solid var(--line);background:var(--panel)}
+.head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.head h2{margin:0;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head small{color:var(--mut);font-size:12px}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 9px;font-size:12px}
+/* transcript */
+#log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:92%;padding:8px 11px;border-radius:12px;background:var(--card);overflow-wrap:anywhere;position:relative}
+.m.me{align-self:flex-end;background:var(--me)}
+.m.sys{align-self:center;background:none;color:var(--mut);font-size:12px;text-align:center}
+.m.err{color:var(--err)}
+.m .who{font-size:11px;color:var(--mut);margin-bottom:2px;display:flex;gap:8px;justify-content:space-between}
+.m .who button{border:0;background:none;color:var(--acc);padding:0;font-size:11px}
+.m p{margin:.3em 0}.m pre{white-space:pre-wrap;background:#0006;padding:7px;border-radius:7px;font-size:12px;overflow:auto}
+.m code{background:#0005;padding:1px 4px;border-radius:4px;font-size:12px}
+.m ul,.m ol{margin:.3em 0;padding-left:20px}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.att button{display:flex;align-items:center;gap:6px;max-width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#0003;font-size:12px;text-align:left}
+.att img{width:44px;height:44px;object-fit:cover;border-radius:5px}
+.dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--mut);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.25;transform:translateY(-3px)}}
+#jump{position:sticky;bottom:0;align-self:center;border:1px solid var(--acc);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:12px}
+/* composer */
+#comp{flex:none;display:flex;gap:6px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#text{flex:1;min-width:0;resize:none;max-height:140px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
+#send{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:18px}
+#send:disabled{opacity:.4}
+/* output screen */
+#out{background:var(--bg)}
+#screen{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column}
+#screen.media{align-items:center;justify-content:center}
+#screen img,#screen video{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;background:#000}
+#screen audio{width:min(520px,100%)}
+#screen iframe{flex:1;width:100%;min-height:60vh;border:0;border-radius:10px;background:#fff}
+#screen .doc{max-width:860px;width:100%;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-wrap:anywhere}
+#screen .doc pre{white-space:pre-wrap;font-size:13px}
+#screen .doc table,.m table{border-collapse:collapse;margin:.5em 0;font-size:13px}
+#screen .doc td,#screen .doc th,.m td,.m th{border:1px solid var(--line);padding:4px 7px;text-align:left}
+#screen .empty{margin:auto;text-align:center;color:var(--mut);max-width:340px}
+#screen .empty b{display:block;font-size:30px;margin-bottom:6px}
+#shelf{flex:none;max-height:34%;overflow:auto;border-top:1px solid var(--line);background:var(--panel);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#shelf h3{margin:0 0 6px;font-size:12px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between}
+#files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.f{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:12px;text-align:left;min-width:0}
+.f.on{border-color:var(--acc)}
+.f span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f em{font-style:normal;font-size:16px}
+/* sign-in */
+#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#000a}
+#gate[hidden]{display:none}
+#gate form{width:min(340px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px}
+#gate input{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font-size:16px}
+#gate button{padding:10px;border:0;border-radius:9px;background:var(--acc);color:#fff;font-weight:700}
+#gateMsg{font-size:12px;color:var(--err);min-height:16px}
+@media (max-width:760px){
+ #tabs{display:flex}
+ main{grid-template-columns:1fr}
+ #msg{border-right:0}
+ body:not(.show-out) #out,body.show-out #msg{display:none}
+}
+@media (prefers-color-scheme:light){
+ :root{--bg:#f3f5f8;--panel:#fff;--card:#f1f4f8;--line:#d5dce5;--fg:#18222e;--mut:#5d6b7a;--me:#1f8f8a22}
+ .m pre,.m code,.att button{background:#0000000d}
+}
+</style>
+</head>
+<body>
+<header id="top">
+ <div id="brand">OFFIC8</div>
+ <nav id="agents" aria-label="Agents"></nav>
+</header>
+<div id="tabs" role="tablist">
+ <button type="button" data-v="msg" class="on">💬 Messages</button>
+ <button type="button" data-v="out">🖥 Output<b id="newOut"></b></button>
+</div>
+<main>
+ <section id="msg" aria-label="Message panel">
+  <div class="head"><h2 id="who">Loading…</h2><small id="state"></small></div>
+  <div id="log" aria-live="polite"></div>
+  <form id="comp">
+   <textarea id="text" rows="1" maxlength="32000" placeholder="Message…" enterkeyhint="send"></textarea>
+   <button id="send" type="submit" aria-label="Send" disabled>➤</button>
+  </form>
+ </section>
+ <section id="out" aria-label="Output screen">
+  <div class="head"><h2 id="outTitle">Output</h2><span id="outActs"></span></div>
+  <div id="screen"><div class="empty"><b>🖥</b>Results show here — images, videos, audio, reports and files the agent makes. Tap ⤢ on any reply to view it here.</div></div>
+  <div id="shelf"><h3><span>Work files</span><button type="button" class="ib" id="refresh">↻</button></h3><div id="files"></div></div>
+ </section>
+</main>
+<div id="gate" hidden>
+ <form id="gateForm">
+  <b>Sign in to OFFIC8</b>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Admin password" required>
+  <button type="submit">Sign in</button>
+  <div id="gateMsg"></div>
+ </form>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const log=$('log'),text=$('text'),send=$('send'),screen=$('screen');
+let agents=[],cur=null,msgs=[],pending=false,files=[],shown=null,unseen=0,lastIds=new Set(),videoWait=0,pollT=null;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mobile=()=>matchMedia('(max-width:760px)').matches;
+const time=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+const ext=n=>(String(n||'').split('.').pop()||'').toLowerCase();
+const kindOf=(name,mime='')=>{const e=ext(name);mime=String(mime||'');
+ if(/^image\//.test(mime)||/^(png|jpe?g|gif|webp|svg|bmp)$/.test(e))return'image';
+ if(/^video\//.test(mime)||/^(mp4|webm|mov|m4v)$/.test(e))return'video';
+ if(/^audio\//.test(mime)||/^(mp3|wav|ogg|m4a|aac|opus)$/.test(e))return'audio';
+ if(mime==='application/pdf'||e==='pdf')return'pdf';
+ if(/^text\//.test(mime)||/json|xml|javascript/.test(mime)||/^(txt|md|csv|tsv|json|html?|css|js|ts|py|xml|ya?ml|log|sql)$/.test(e))return'text';
+ return'file'};
+const icon=k=>({image:'🖼',video:'🎬',audio:'🔊',pdf:'📄',text:'📝',file:'📎'}[k]||'📎');
+
+// Small, safe markdown: escape first, then format.
+function md(src){
+ const blocks=[];let s=esc(src).replace(/```[^\n]*\n?([\s\S]*?)```/g,(_,c)=>{blocks.push('<pre>'+c+'</pre>');return'\u0000'+(blocks.length-1)+'\u0000'});
+ const inline=t=>t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*/g,'$1<i>$2</i>')
+  .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/(^|[\s>])(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+ const out=[];let list=null,table=null;
+ const flush=()=>{if(list){out.push('<'+list.t+'>'+list.i.map(x=>'<li>'+inline(x)+'</li>').join('')+'</'+list.t+'>');list=null}
+  if(table){out.push('<table>'+table.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+inline(c.trim())+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>');table=null}};
+ for(const line of s.split('\n')){
+  let m;
+  if(/^\s*\|.*\|\s*$/.test(line)){if(list)flush();if(/^\s*\|[\s:|-]+\|\s*$/.test(line))continue;(table=table||[]).push(line.trim().slice(1,-1).split('|'));continue}
+  if(table)flush();
+  if((m=line.match(/^\s*[-*•]\s+(.*)/))){if(list&&list.t!=='ul')flush();(list=list||{t:'ul',i:[]}).i.push(m[1]);continue}
+  if((m=line.match(/^\s*\d+[.)]\s+(.*)/))){if(list&&list.t!=='ol')flush();(list=list||{t:'ol',i:[]}).i.push(m[1]);continue}
+  flush();
+  if((m=line.match(/^(#{1,4})\s+(.*)/))){out.push('<p><b>'+inline(m[2])+'</b></p>');continue}
+  if(line.trim())out.push('<p>'+inline(line)+'</p>');
+ }
+ flush();
+ return out.join('').replace(/\u0000(\d+)\u0000/g,(_,i)=>blocks[i]);
+}
+
+async function api(path,opt={}){
+ const r=await fetch(path,{credentials:'same-origin',...opt,headers:{...(opt.body&&typeof opt.body==='string'?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
+ if(r.status===401&&path!=='/api/admin/login'){$('gate').hidden=false;$('pw').focus();throw Error('Sign-in required.')}
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(d.error||('Request failed ('+r.status+')'));
+ return d;
+}
+
+// ---------- agents ----------
+async function loadAgents(){
+ try{agents=await api('/api/agents')}catch(e){$('who').textContent='Could not load agents';sys(e.message,true);return}
+ const nav=$('agents');nav.innerHTML='';
+ for(const a of agents){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.id=a.id;b.style.setProperty('--c',a.color||'#4f7f6f');
+  b.innerHTML='<i></i>'+esc(a.name);b.onclick=()=>pick(a.id);nav.append(b)}
+ const want=new URLSearchParams(location.search).get('agent');
+ let saved=null;try{saved=localStorage.getItem('offic8-portable-agent')}catch{}
+ const first=[want,saved,'secretary'].find(id=>agents.some(a=>a.id===id))||agents[0]?.id;
+ if(first)pick(first);else $('who').textContent='No agents yet';
+}
+function pick(id){
+ if(pending&&id!==cur)return;
+ cur=id;try{localStorage.setItem('offic8-portable-agent',id)}catch{}
+ const a=agents.find(x=>x.id===id);
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+ document.querySelector('.chip.on')?.scrollIntoView({inline:'nearest',block:'nearest'});
+ $('who').textContent=a?.name||id;$('state').textContent=a?.title||'';
+ text.placeholder='Message '+(a?.name||'agent')+'…';
+ msgs=[];lastIds=new Set();shown=null;unseen=0;badge();clearScreen();
+ log.innerHTML='<div class="m sys">Loading conversation…</div>';
+ loadMsgs(true);loadFiles();
+}
+
+// ---------- messages ----------
+async function loadMsgs(initial){
+ const id=cur;let rows;
+ try{rows=await api('/api/conversations/'+encodeURIComponent('direct:'+id)+'/messages')}catch(e){if(initial&&id===cur){log.innerHTML='';sys(e.message,true)}return}
+ if(id!==cur||(pending&&!initial))return;
+ const fresh=rows.filter(r=>!lastIds.has(r.id));
+ msgs=rows.map(r=>({id:r.id,mine:r.sender==='you',text:r.text||'',at:r.created_at,att:Array.isArray(r.attachments)?r.attachments:[]}));
+ lastIds=new Set(rows.map(r=>r.id));
+ render();
+ if(initial){const lastAtt=[...msgs].reverse().find(m=>!m.mine&&m.att.length);if(lastAtt)showAtt(lastAtt.att[lastAtt.att.length-1],'init')}
+ else{const na=fresh.filter(r=>r.sender!=='you').flatMap(r=>Array.isArray(r.attachments)?r.attachments:[]);if(na.length){showAtt(na[na.length-1],true);loadFiles()}}
+}
+function render(){
+ const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+ log.innerHTML='';
+ if(!msgs.length&&!pending)log.innerHTML='<div class="m sys">No messages yet. Say hello 👋</div>';
+ const a=agents.find(x=>x.id===cur);
+ for(const m of msgs)log.append(bubble(m,a));
+ if(pending){const d=document.createElement('div');d.className='m';d.innerHTML='<div class="who">'+esc(a?.name||'')+'</div><span class="dots"><span></span><span></span><span></span></span>'+(pending==='slow'?' <small style="color:var(--mut)">still working — may be handing work to another agent</small>':'');log.append(d)}
+ if(atBottom||pending)log.scrollTop=log.scrollHeight;
+}
+function bubble(m,a){
+ const d=document.createElement('div');d.className='m'+(m.mine?' me':'')+(m.err?' err':'');
+ const head=document.createElement('div');head.className='who';
+ head.innerHTML='<span>'+esc(m.mine?'You':(a?.name||'Agent'))+(m.at?' · '+time(m.at):'')+'</span>';
+ if(!m.mine&&!m.err&&m.text.length>0){const b=document.createElement('button');b.type='button';b.textContent='⤢ view';b.title='Show on the output screen';b.onclick=()=>showText(m.text,(a?.name||'Agent')+' · '+time(m.at));head.append(b)}
+ d.append(head);
+ const body=document.createElement('div');body.innerHTML=m.mine?esc(m.text).replace(/\n/g,'<br>'):md(m.text);d.append(body);
+ if(m.att.length){const w=document.createElement('div');w.className='att';
+  for(const x of m.att){if(!x||typeof x.url!=='string')continue;const k=x.kind&&x.kind!=='file'?x.kind:kindOf(x.name,x.mime);const b=document.createElement('button');b.type='button';
+   b.innerHTML=(k==='image'?'<img alt="" loading="lazy" src="'+esc(x.url)+'">':'<span>'+icon(k)+'</span>')+'<span>'+esc(x.caption||x.name||k)+'</span>';
+   b.onclick=()=>showAtt(x,false);w.append(b)}
+  d.append(w)}
+ return d;
+}
+function sys(t,err){const d=document.createElement('div');d.className='m sys'+(err?' err':'');d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight}
+
+async function submit(e){
+ e?.preventDefault();const t=text.value.trim();if(!t||pending||!cur)return;
+ const id=cur;text.value='';grow();send.disabled=true;
+ msgs.push({mine:true,text:t,at:new Date().toISOString(),att:[]});pending=true;render();
+ const slow=setTimeout(()=>{if(pending){pending='slow';render()}},20000);
+ const ac=new AbortController(),kill=setTimeout(()=>ac.abort(),330000);
+ try{
+  const d=await api('/api/chat/'+encodeURIComponent(id),{method:'POST',body:JSON.stringify({text:t}),signal:ac.signal});
+  if(id!==cur)return;
+  pending=false;
+  if(/video generation started|video.*(started|generating)/i.test(d.reply||''))startVideoWait();
+  await loadMsgs(false);
+  // The reply is saved on the server; if the history didn't include attachments, show them from the response.
+  const atts=(Array.isArray(d.attachments)?d.attachments:[]).filter(x=>x&&typeof x.url==='string');
+  if(atts.length){if(shown!==atts[atts.length-1].url){showAtt(atts[atts.length-1],true);loadFiles()}}
+  else if((d.reply||'').length>900)showText(d.reply,(agents.find(a=>a.id===id)?.name||'Agent')+' · latest reply',true);
+  for(const tk of Array.isArray(d.tasks)?d.tasks:[])sys('📋 Task to '+(agents.find(a=>a.id===tk.agent_id)?.name||tk.agent_id)+': “'+(tk.title||'Task')+'” — '+(tk.ok?'done':'failed'+(tk.error?': '+tk.error:'')),!tk.ok);
+  if(d.used_backup_model)sys('↪ Backup model answered ('+d.model+').');
+ }catch(err){
+  if(id!==cur)return;pending=false;render();
+  msgs.push({mine:false,err:true,text:'⚠️ '+(err.name==='AbortError'?'The agent took too long to answer.':err.message),at:new Date().toISOString(),att:[]});render();
+  text.value=text.value||t;grow();
+ }finally{clearTimeout(slow);clearTimeout(kill);if(id===cur){pending=false;send.disabled=!text.value.trim()}}
+}
+
+// Videos finish in the background; polling /api/media-jobs lets the server pick them up.
+function startVideoWait(){videoWait=Date.now()+15*60000;$('state').textContent='🎬 video in progress…'}
+async function poll(){
+ if(document.hidden||!cur||pending)return;
+ if(videoWait&&Date.now()<videoWait){try{await api('/api/media-jobs')}catch{}}
+ else if(videoWait){videoWait=0;$('state').textContent=agents.find(a=>a.id===cur)?.title||''}
+ loadMsgs(false);
+}
+
+// ---------- output screen ----------
+function clearScreen(){screen.className='';screen.innerHTML='<div class="empty"><b>🖥</b>Results show here — images, videos, audio, reports and files the agent makes. Tap ⤢ on any reply to view it here.</div>';$('outTitle').textContent='Output';$('outActs').innerHTML='';markFiles()}
+function acts(list){const w=$('outActs');w.innerHTML='';for(const[l,fn]of list){const b=document.createElement('button');b.type='button';b.className='ib';b.textContent=l;b.onclick=fn;w.append(b);w.append(' ')}}
+function arrived(auto){if(auto===true&&mobile()&&!document.body.classList.contains('show-out')){unseen++;badge()}}
+function badge(){$('newOut').textContent=unseen?String(unseen):''}
+function showText(t,title,auto){
+ shown=null;screen.className='';screen.innerHTML='<div class="doc">'+md(t)+'</div>';$('outTitle').textContent=title||'Reply';
+ acts([['Copy',()=>navigator.clipboard?.writeText(t)]]);markFiles();arrived(auto);if(!auto&&mobile())view('out');
+}
+let blobUrl=null;
+async function showAtt(x,auto){
+ const name=x.caption||x.name||'file',k=x.kind&&x.kind!=='file'?x.kind:kindOf(x.name,x.mime),url=x.url;
+ shown=url;markFiles();$('outTitle').textContent=icon(k)+' '+name;
+ if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
+ acts([['⬇ Download',()=>{const a=document.createElement('a');a.href=url;a.download=x.name||name;document.body.append(a);a.click();a.remove()}],['↗ Open',()=>window.open(url,'_blank','noopener')]]);
+ screen.className=/image|video|audio/.test(k)?'media':'';
+ if(k==='image')screen.innerHTML='<img alt="'+esc(name)+'" src="'+esc(url)+'">';
+ else if(k==='video')screen.innerHTML='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';
+ else if(k==='audio')screen.innerHTML='<audio controls preload="metadata" src="'+esc(url)+'"></audio>';
+ else if(k==='pdf'||k==='text'){
+  screen.innerHTML='<div class="empty">Opening…</div>';
+  try{const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw Error('Could not open the file ('+r.status+').');
+   if(shown!==url)return;
+   if(k==='pdf'){blobUrl=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'application/pdf'}));screen.innerHTML='<iframe title="'+esc(name)+'" src="'+blobUrl+'"></iframe>'}
+   else{let t=await r.text();if(t.length>400000)t=t.slice(0,400000)+'\n…(cut off — download for the full file)';
+    const e=ext(x.name);screen.innerHTML='<div class="doc">'+(e==='md'||e==='txt'?md(t):'<pre>'+esc(t)+'</pre>')+'</div>'}
+  }catch(e){if(shown===url)screen.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ }
+ else screen.innerHTML='<div class="empty"><b>'+icon(k)+'</b>'+esc(name)+'<br><small>This file type can’t be previewed here — use ⬇ Download.</small></div>';
+ arrived(auto);if(!auto&&mobile())view('out');
+}
+async function loadFiles(){
+ const id=cur;let list=[];
+ try{list=await api('/api/work-files/'+encodeURIComponent(id))}catch{}
+ if(id!==cur)return;
+ files=list.sort((a,b)=>new Date(b.uploaded)-new Date(a.uploaded));
+ const w=$('files');w.innerHTML='';
+ if(!files.length){w.innerHTML='<small style="color:var(--mut)">No files yet.</small>';return}
+ for(const f of files){const url='/api/work-files/'+encodeURIComponent(id)+'/'+encodeURIComponent(f.id),k=kindOf(f.name);
+  const b=document.createElement('button');b.type='button';b.className='f';b.dataset.url=url;b.title=f.name+' · '+new Date(f.uploaded).toLocaleString();
+  b.innerHTML='<em>'+icon(k)+'</em><span>'+esc(f.name)+'</span>';b.onclick=()=>showAtt({url,name:f.name},false);w.append(b)}
+ markFiles();
+}
+function markFiles(){document.querySelectorAll('.f').forEach(b=>b.classList.toggle('on',b.dataset.url===shown))}
+
+// ---------- view switch (phones) ----------
+function view(v){document.body.classList.toggle('show-out',v==='out');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='out'){unseen=0;badge()}else log.scrollTop=log.scrollHeight}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+
+// ---------- composer ----------
+function grow(){text.style.height='auto';text.style.height=Math.min(text.scrollHeight,140)+'px';send.disabled=!text.value.trim()||pending}
+text.addEventListener('input',grow);
+text.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!mobile()){e.preventDefault();submit()}});
+$('comp').addEventListener('submit',submit);
+$('refresh').onclick=()=>{loadFiles();loadMsgs(false)};
+
+// ---------- sign-in (only shown if the server asks for it) ----------
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();$('gateMsg').textContent='';
+ try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('pw').value})});$('pw').value='';$('gate').hidden=true;if(!agents.length)loadAgents();else pick(cur)}
+ catch(err){$('gateMsg').textContent=err.message}});
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+pollT=setInterval(poll,15000);
+loadAgents();
+})();
+</script>
+</body>
+</html>

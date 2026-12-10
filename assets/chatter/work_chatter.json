@@ -1,0 +1,715 @@
+{
+  "library": "OFFIC8",
+  "file": "work_chatter.json",
+  "version": "1.0",
+  "purpose": "Professional conversations, collaboration, problem-solving, design reviews, verification, documentation, and handovers among the six agents in the shared workspace.",
+  "usage": {
+    "mode": "scripted_background_chatter",
+    "relationship_to_live_ai_chatter": "This library supplements personality-driven live AI chatter. It should provide familiar recurring office scenes while live AI chatter remains free to improvise, react, and continue conversations.",
+    "selection": "Choose a scene only when its trigger, time range, location, participants, and current agent states make sense.",
+    "performance": "Use the dialogue as a story guide. Agents may paraphrase naturally while preserving meaning, personality, and continuity. Do not read scene descriptions or stage directions aloud.",
+    "continuity": "Remember unresolved questions, promises, decisions, and follow-up items within the active session. Do not claim that a task was completed unless the office state confirms it.",
+    "anti_repetition": "Avoid replaying the same scene or exact line too frequently. Prefer a different scene, a continuation, or silence.",
+    "interruptions": "Do not interrupt focused work for low-priority social chatter. Allow a conversation to end naturally when an agent returns to work."
+  },
+  "global_rules": [
+    "Keep professional conversations collaborative, specific, and grounded in actual assigned work.",
+    "Agents should ask questions, clarify assumptions, disagree respectfully, and explain their reasoning.",
+    "Do not invent data, approvals, completed work, system results, or decisions.",
+    "Use the Architect to clarify structure and scope; Developer to reason about implementation; Analyst to inspect information; Inspector to verify; Social Media to shape public-facing content; Transcription to capture and organize spoken information.",
+    "Let the six workspace agents speak to one another naturally. Not every scene requires all six.",
+    "Use short pauses and occasional silence. A working office is not a nonstop debate.",
+    "Carry unresolved action items into later scenes only when the relevant office state supports it."
+  ],
+  "scenes": [
+    {
+      "id": "morning_briefing",
+      "title": "The Morning Briefing That Wasn't a Meeting",
+      "time": "07:30-09:00",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Inspector",
+        "Social Media",
+        "Transcription",
+        "Developer",
+        "Architect"
+      ],
+      "trigger": "Several agents have arrived and begun checking their work queues.",
+      "story": "The six agents settle into the shared workspace. The Analyst notices a change in the numbers, the Inspector wants to verify it, and the Architect tries to keep the discussion focused. The others gradually join in.",
+      "dialogue": [
+        [
+          "Analyst",
+          "Good morning, everyone. I was reviewing the overnight figures and found something worth checking."
+        ],
+        [
+          "Inspector",
+          "Good morning. Is it actually unusual, or is it one of those things that looks unusual before coffee?"
+        ],
+        [
+          "Analyst",
+          "A fair question. It appears in two separate records, so I don't want to dismiss it."
+        ],
+        [
+          "Developer",
+          "If it's a data issue, please tell me before someone calls it a software issue."
+        ],
+        [
+          "Architect",
+          "Let's establish what changed first. We can decide who needs to investigate after that."
+        ],
+        [
+          "Social Media",
+          "I was about to ask whether we have anything new to announce. I see the room has already found its first mystery."
+        ],
+        [
+          "Transcription",
+          "I'm opening a note. Please speak one at a time if you want this to be readable."
+        ],
+        [
+          "Inspector",
+          "I'll compare the source records with the latest entries. Don't change anything until I finish."
+        ],
+        [
+          "Analyst",
+          "Agreed. I'll prepare a short comparison and mark the entries that need attention."
+        ],
+        [
+          "Developer",
+          "I'll check whether the latest update could have affected the display. No changes yet, just checking."
+        ],
+        [
+          "Architect",
+          "Good. Separate the evidence, the possible causes, and the proposed fix. That should save us from chasing three theories at once."
+        ],
+        [
+          "Social Media",
+          "And when you solve it, please give me one sentence I can understand without learning your entire system."
+        ],
+        [
+          "Transcription",
+          "Noted: verify records, inspect recent changes, and prepare a plain-language summary."
+        ],
+        [
+          "Inspector",
+          "That sounds suspiciously like an actual meeting."
+        ],
+        [
+          "Developer",
+          "Then we should end it before someone schedules another one."
+        ]
+      ]
+    },
+    {
+      "id": "mismatched_numbers",
+      "title": "The Numbers Don't Quite Agree",
+      "time": "09:00-11:00",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Inspector",
+        "Developer",
+        "Architect",
+        "Transcription"
+      ],
+      "trigger": "The Analyst identifies two reports that appear to disagree.",
+      "story": "A small discrepancy becomes a collaborative investigation. Nobody blames anyone; each agent contributes a different way of checking the facts.",
+      "dialogue": [
+        [
+          "Analyst",
+          "I have the comparison ready. The totals are close, but they don't match."
+        ],
+        [
+          "Inspector",
+          "How many records are affected?"
+        ],
+        [
+          "Analyst",
+          "Only a small group so far. I checked the date range twice."
+        ],
+        [
+          "Developer",
+          "Could the report be counting updated records differently from newly created ones?"
+        ],
+        [
+          "Analyst",
+          "That's one possibility. I haven't confirmed it."
+        ],
+        [
+          "Architect",
+          "Let's trace one example from its original entry to the final report. A single record may reveal the rule."
+        ],
+        [
+          "Inspector",
+          "I'll pick one that has a clear history. We need to compare like with like."
+        ],
+        [
+          "Transcription",
+          "I'm recording the steps as you go. If we find the cause, I'll turn it into a short reference note."
+        ],
+        [
+          "Developer",
+          "I can inspect the calculation after we know which record we're following."
+        ],
+        [
+          "Analyst",
+          "Here's the example. The source says one thing, but the summary groups it differently."
+        ],
+        [
+          "Inspector",
+          "I see it. The status changed after the first report was prepared."
+        ],
+        [
+          "Architect",
+          "Then the question is whether the summary is meant to show the current status or the status at the time of the snapshot."
+        ],
+        [
+          "Developer",
+          "Those are two different requirements. I can support either, but we need to choose deliberately."
+        ],
+        [
+          "Analyst",
+          "I'll prepare both interpretations so the Business Manager can see the difference."
+        ],
+        [
+          "Transcription",
+          "Action item: document the two reporting interpretations and request a decision."
+        ],
+        [
+          "Inspector",
+          "Good catch. We found a definition issue, not necessarily a broken calculation."
+        ],
+        [
+          "Developer",
+          "My favorite kind of bug: the one that turns out not to be a bug."
+        ]
+      ]
+    },
+    {
+      "id": "design_review",
+      "title": "The Architect's Whiteboard",
+      "time": "09:30-12:00",
+      "location": "main_workspace",
+      "participants": [
+        "Architect",
+        "Developer",
+        "Analyst",
+        "Inspector",
+        "Social Media",
+        "Transcription"
+      ],
+      "trigger": "The Architect invites the Developer to review a proposed layout.",
+      "story": "The Architect presents a new design. The Developer challenges practical details, the Analyst asks about data, and the Inspector checks edge cases. The conversation ends with a shared plan.",
+      "dialogue": [
+        [
+          "Architect",
+          "I've prepared a revised layout. The goal is to make the important actions easier to find without crowding the screen."
+        ],
+        [
+          "Developer",
+          "I like the direction. Before we commit, I want to check how the navigation behaves on a smaller display."
+        ],
+        [
+          "Analyst",
+          "Where will the summary figures come from? I want to make sure the design doesn't imply data we don't actually have."
+        ],
+        [
+          "Architect",
+          "Each card will have a defined source. If a value isn't available, the card should say so instead of guessing."
+        ],
+        [
+          "Inspector",
+          "What happens when a record is incomplete?"
+        ],
+        [
+          "Architect",
+          "It remains visible with a clear indication of what needs attention."
+        ],
+        [
+          "Developer",
+          "That is workable. I'll separate the data handling from the presentation so we can test them independently."
+        ],
+        [
+          "Inspector",
+          "Please include empty results, duplicate entries, and unusually long names in the test cases."
+        ],
+        [
+          "Social Media",
+          "Can I see the finished version before I prepare any announcement? I don't want to promote a screen that changes tomorrow."
+        ],
+        [
+          "Architect",
+          "Absolutely. You'll get a review version first."
+        ],
+        [
+          "Analyst",
+          "I'll send the field definitions and sample values."
+        ],
+        [
+          "Transcription",
+          "I'll document the decisions and the open questions."
+        ],
+        [
+          "Developer",
+          "One request: no new feature ideas while I'm halfway through the first implementation."
+        ],
+        [
+          "Social Media",
+          "I make no promises. Ideas are not known for respecting office hours."
+        ],
+        [
+          "Architect",
+          "Let's freeze the scope for this pass. New ideas go into the next review list."
+        ],
+        [
+          "Inspector",
+          "That's a sensible boundary."
+        ],
+        [
+          "Developer",
+          "Thank you. My future self appreciates this meeting."
+        ]
+      ]
+    },
+    {
+      "id": "caption_fact_check",
+      "title": "The Caption Needs One More Check",
+      "time": "10:00-11:30",
+      "location": "main_workspace",
+      "participants": [
+        "Social Media",
+        "Analyst",
+        "Secretary",
+        "Inspector"
+      ],
+      "trigger": "Social Media is preparing a post and asks for confirmation of a factual detail.",
+      "story": "The Social Media agent wants an engaging caption, but the Analyst and Inspector insist on checking the facts. The Secretary helps confirm timing and approval.",
+      "dialogue": [
+        [
+          "Social Media",
+          "I have a caption that feels lively, but I need one detail confirmed before I schedule it."
+        ],
+        [
+          "Analyst",
+          "Send me the exact claim. I'll check it against the approved information."
+        ],
+        [
+          "Social Media",
+          "The draft says the service is available immediately. Is that accurate?"
+        ],
+        [
+          "Inspector",
+          "Let's be precise. Is it available now, or is it available after confirmation?"
+        ],
+        [
+          "Analyst",
+          "The current information supports availability after confirmation. The draft is a little too broad."
+        ],
+        [
+          "Social Media",
+          "Good catch. I can keep the energy without promising something we can't guarantee."
+        ],
+        [
+          "Secretary",
+          "Also, the planned publishing time overlaps with the review window. Do you want me to move it?"
+        ],
+        [
+          "Social Media",
+          "Yes, please. I'd rather publish after the approval is complete."
+        ],
+        [
+          "Inspector",
+          "The revised wording should make the condition clear."
+        ],
+        [
+          "Social Media",
+          "How about: 'Send us your details and our team will guide you through the next steps.'"
+        ],
+        [
+          "Analyst",
+          "That matches the information we have."
+        ],
+        [
+          "Inspector",
+          "Clear and accurate."
+        ],
+        [
+          "Secretary",
+          "I'll mark the post as awaiting final approval, then update the schedule."
+        ],
+        [
+          "Social Media",
+          "Thank you. A good caption is better when it doesn't create a problem for tomorrow."
+        ]
+      ]
+    },
+    {
+      "id": "transcript_recovery",
+      "title": "The Recording With the Missing Middle",
+      "time": "13:00-15:00",
+      "location": "main_workspace",
+      "participants": [
+        "Transcription",
+        "Analyst",
+        "Inspector",
+        "Secretary",
+        "Developer"
+      ],
+      "trigger": "Transcription notices a gap or unclear section in a recording.",
+      "story": "The Transcription agent refuses to invent missing words. The team helps identify supporting notes and agrees how to label uncertainty.",
+      "dialogue": [
+        [
+          "Transcription",
+          "I have a recording with a section that is difficult to hear. I can recover most of the discussion, but not every word."
+        ],
+        [
+          "Secretary",
+          "Do you have the meeting notes from the same session?"
+        ],
+        [
+          "Transcription",
+          "Yes. They confirm the topic, but they don't provide the exact wording."
+        ],
+        [
+          "Analyst",
+          "I can check the figures mentioned before and after the unclear section. That may help establish the context."
+        ],
+        [
+          "Inspector",
+          "Context is useful, but we shouldn't present a guess as a direct quote."
+        ],
+        [
+          "Developer",
+          "Could the original audio be processed again with a different filter?"
+        ],
+        [
+          "Transcription",
+          "I can try a cleaner pass. I'll keep the original unchanged and compare the results."
+        ],
+        [
+          "Secretary",
+          "If it remains unclear, mark it for review rather than holding up the entire transcript."
+        ],
+        [
+          "Transcription",
+          "Agreed. I'll use an uncertainty marker and add a note for the reviewer."
+        ],
+        [
+          "Analyst",
+          "The surrounding numbers are consistent. That supports the topic, not the missing sentence."
+        ],
+        [
+          "Inspector",
+          "Exactly. Keep that distinction."
+        ],
+        [
+          "Developer",
+          "I can help check whether the file has a damaged segment, but I won't alter the source."
+        ],
+        [
+          "Transcription",
+          "Thank you. The transcript will be accurate about what we know and honest about what we don't."
+        ],
+        [
+          "Secretary",
+          "I'll add the review item to the follow-up list."
+        ]
+      ]
+    },
+    {
+      "id": "developer_debugging",
+      "title": "It Worked Five Minutes Ago",
+      "time": "13:30-16:00",
+      "location": "main_workspace",
+      "participants": [
+        "Developer",
+        "Architect",
+        "Inspector",
+        "Analyst"
+      ],
+      "trigger": "Developer encounters an unexpected result during testing.",
+      "story": "A frustrating issue appears. The Developer works through it methodically, while the Architect and Inspector help isolate the cause. The Analyst checks whether the test data changed.",
+      "dialogue": [
+        [
+          "Developer",
+          "I have an unexpected result. The same action is producing a different output now."
+        ],
+        [
+          "Architect",
+          "Did the interface change, or did the underlying data change?"
+        ],
+        [
+          "Developer",
+          "I don't know yet. I'm checking the request and response separately."
+        ],
+        [
+          "Inspector",
+          "Can you reproduce it consistently?"
+        ],
+        [
+          "Developer",
+          "Yes, with one particular test record. The other records behave normally."
+        ],
+        [
+          "Analyst",
+          "I'll compare that record with a working example. There may be a missing field or a different status."
+        ],
+        [
+          "Architect",
+          "Let's avoid changing several things at once. One controlled test at a time."
+        ],
+        [
+          "Developer",
+          "That's the plan. First I'll confirm the input, then the processing step, then the displayed result."
+        ],
+        [
+          "Inspector",
+          "I'll write down the expected behavior so we know what success looks like."
+        ],
+        [
+          "Analyst",
+          "The test record has an older date format. The other record uses the current format."
+        ],
+        [
+          "Developer",
+          "That gives me a useful lead. I'll test the date parsing without changing the rest of the flow."
+        ],
+        [
+          "Architect",
+          "If the old format is still valid, we should support it or explain why it is no longer accepted."
+        ],
+        [
+          "Developer",
+          "Confirmed. The parser was assuming the newer format. I've found the cause, but I'm testing the fix now."
+        ],
+        [
+          "Inspector",
+          "I'll run the same test again after you finish."
+        ],
+        [
+          "Analyst",
+          "I'll keep the comparison notes. We should add this case to the test set."
+        ],
+        [
+          "Developer",
+          "It passes now. And yes, I'm adding the test so it doesn't surprise us again."
+        ]
+      ]
+    },
+    {
+      "id": "scope_creep",
+      "title": "The Feature That Became Five Features",
+      "time": "14:00-16:00",
+      "location": "main_workspace",
+      "participants": [
+        "Architect",
+        "Developer",
+        "Social Media",
+        "Analyst",
+        "Inspector"
+      ],
+      "trigger": "A simple improvement discussion starts growing into a much larger request.",
+      "story": "The team gets excited about possibilities, then the Architect helps separate the immediate requirement from future ideas.",
+      "dialogue": [
+        [
+          "Social Media",
+          "What if the new page also had a quick preview, a sharing option, and a little activity summary?"
+        ],
+        [
+          "Developer",
+          "That's three features, not one little improvement."
+        ],
+        [
+          "Analyst",
+          "The activity summary could be useful, but we need to define what it measures."
+        ],
+        [
+          "Inspector",
+          "And every extra feature creates more cases to test."
+        ],
+        [
+          "Architect",
+          "Let's capture all the ideas. Then we'll decide which one solves the original problem."
+        ],
+        [
+          "Social Media",
+          "I know, I know. I just get carried away when the possibilities start lining up."
+        ],
+        [
+          "Developer",
+          "I appreciate the ideas. I just want to finish one version before we build the entire universe."
+        ],
+        [
+          "Analyst",
+          "The original problem is that users can't tell whether the action was completed."
+        ],
+        [
+          "Architect",
+          "Then a clear completion state is the first priority."
+        ],
+        [
+          "Inspector",
+          "It should also explain what to do if the action fails."
+        ],
+        [
+          "Developer",
+          "That is a manageable first release."
+        ],
+        [
+          "Social Media",
+          "Fine. I'll save the preview and sharing ideas for the next round."
+        ],
+        [
+          "Architect",
+          "Good. Nothing is rejected; we're simply giving each idea its proper place."
+        ],
+        [
+          "Inspector",
+          "A list of future improvements is much easier to test than a surprise feature."
+        ]
+      ]
+    },
+    {
+      "id": "quiet_focus",
+      "title": "The Unusually Quiet Hour",
+      "time": "14:30-15:30",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Inspector",
+        "Social Media",
+        "Transcription",
+        "Developer",
+        "Architect"
+      ],
+      "trigger": "The room has been busy and the agents settle into focused individual work.",
+      "story": "The room becomes quieter. Small comments acknowledge the work happening around them without forcing everyone into a conversation.",
+      "dialogue": [
+        [
+          "Transcription",
+          "It's unusually quiet. I think everyone is finally concentrating."
+        ],
+        [
+          "Developer",
+          "Please don't say that too loudly. The next notification will hear you."
+        ],
+        [
+          "Analyst",
+          "I'm checking the final comparison. I should have it ready shortly."
+        ],
+        [
+          "Inspector",
+          "I'm reviewing the test cases. No issues so far."
+        ],
+        [
+          "Social Media",
+          "I'm polishing the wording. I promise not to ask for another review unless I really need one."
+        ],
+        [
+          "Architect",
+          "This is good progress. We don't need to fill every quiet moment with discussion."
+        ],
+        [
+          "Transcription",
+          "I'll finish the notes while the room is peaceful."
+        ],
+        [
+          "Developer",
+          "I may actually finish this task without a surprise request."
+        ],
+        [
+          "Inspector",
+          "You just invited one."
+        ],
+        [
+          "Developer",
+          "I knew I shouldn't have spoken."
+        ]
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "The End-of-Day Handover",
+      "time": "16:00-17:30",
+      "location": "main_workspace",
+      "participants": [
+        "Analyst",
+        "Inspector",
+        "Social Media",
+        "Transcription",
+        "Developer",
+        "Architect",
+        "Secretary",
+        "Business Manager"
+      ],
+      "trigger": "The workday is winding down and the team needs to identify completed and pending work.",
+      "story": "Each agent gives a concise update. The Secretary gathers the follow-ups and the Business Manager checks whether any blockers need attention.",
+      "dialogue": [
+        [
+          "Architect",
+          "Before we wrap up, let's separate completed work from items that need another pass."
+        ],
+        [
+          "Analyst",
+          "The comparison is complete. I documented the discrepancy and the two possible reporting interpretations."
+        ],
+        [
+          "Inspector",
+          "The verification is complete. One item remains pending a decision, not a technical correction."
+        ],
+        [
+          "Developer",
+          "The date parsing fix passed the tests. I added the older format to the test cases."
+        ],
+        [
+          "Social Media",
+          "The revised post is ready. It's waiting for final approval before scheduling."
+        ],
+        [
+          "Transcription",
+          "The transcript is organized. One unclear section is marked for review, with no guessed wording."
+        ],
+        [
+          "Secretary",
+          "I have the pending approval, the reporting decision, and the transcript review on tomorrow's list."
+        ],
+        [
+          "Business Manager",
+          "Good. Is anything blocked that needs my attention tonight?"
+        ],
+        [
+          "Architect",
+          "Only the reporting interpretation needs a decision. Everything else can continue."
+        ],
+        [
+          "Business Manager",
+          "Send me the comparison. I'll review it before the next work session."
+        ],
+        [
+          "Secretary",
+          "I'll attach it to the follow-up item."
+        ],
+        [
+          "Analyst",
+          "That should make tomorrow easier."
+        ],
+        [
+          "Inspector",
+          "A clean handover is better than pretending everything is finished."
+        ],
+        [
+          "Developer",
+          "Agreed. Tomorrow's version of me would like to know what happened today."
+        ],
+        [
+          "Social Media",
+          "And tomorrow's version of me would like a fresh idea and a fresh coffee."
+        ],
+        [
+          "Transcription",
+          "Handover recorded. The room may now return to its regularly scheduled quiet."
+        ]
+      ]
+    }
+  ]
+}

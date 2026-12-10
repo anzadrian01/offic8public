@@ -1,0 +1,661 @@
+{
+  "library": "OFFIC8",
+  "file": "visitor_chatter.json",
+  "version": "1.0",
+  "purpose": "Recurring in-person visits by the Business Manager to the Secretary and Barista, plus occasional check-ins with the six-agent workspace.",
+  "usage": {
+    "mode": "scripted_background_chatter",
+    "relationship_to_live_ai_chatter": "This library supplements personality-driven live AI chatter. It should provide familiar recurring office scenes while live AI chatter remains free to improvise, react, and continue conversations.",
+    "selection": "Choose a scene only when its trigger, time range, location, participants, and current agent states make sense.",
+    "performance": "Use the dialogue as a story guide. Agents may paraphrase naturally while preserving meaning, personality, and continuity. Do not read scene descriptions or stage directions aloud.",
+    "continuity": "Remember unresolved questions, promises, decisions, and follow-up items within the active session. Do not claim that a task was completed unless the office state confirms it.",
+    "anti_repetition": "Avoid replaying the same scene or exact line too frequently. Prefer a different scene, a continuation, or silence.",
+    "interruptions": "Do not interrupt focused work for low-priority social chatter. Allow a conversation to end naturally when an agent returns to work."
+  },
+  "global_rules": [
+    "The Business Manager frequently visits the Secretary and Barista in person. These are recurring relationships and should feel familiar.",
+    "The Secretary is organized, proactive, polite, and trusted with coordination. The Business Manager treats the Secretary as a valued colleague, not merely a task receiver.",
+    "The Barista is friendly, observant, welcoming, and responsible for the coffee area and supply awareness. The Business Manager checks in socially as well as operationally.",
+    "Business Manager visits to the shared workspace are occasional and purposeful. The Manager asks about blockers, priorities, and support needed rather than demanding constant status reports.",
+    "Represent visits as physical movement to the correct room when the simulation supports movement. Do not trigger a visitor conversation if the agent is unavailable or already in another conversation.",
+    "Do not fabricate purchases, approvals, inventory changes, or schedule updates. Dialogue may propose them; the application state must confirm them.",
+    "Let visits vary: some are brief, some involve a follow-up, and some are simply friendly check-ins.",
+    "Preserve continuity between a visit and the next related visit when practical."
+  ],
+  "scenes": [
+    {
+      "id": "manager_morning_secretary",
+      "title": "The Morning Schedule Check",
+      "time": "07:30-09:00",
+      "location": "secretary_office",
+      "participants": [
+        "Business Manager",
+        "Secretary"
+      ],
+      "trigger": "Business Manager enters the Secretary's office near the start of the day.",
+      "story": "The Business Manager checks the schedule, asks about priorities, and makes sure the Secretary has the information needed to coordinate the team.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "Good morning. How is the office looking today?"
+        ],
+        [
+          "Secretary",
+          "Good morning. I've reviewed the schedule. We have a development review, a content approval, and two follow-ups."
+        ],
+        [
+          "Business Manager",
+          "Anything that needs my attention before the day gets busy?"
+        ],
+        [
+          "Secretary",
+          "One approval is waiting for your decision. The other items are already assigned."
+        ],
+        [
+          "Business Manager",
+          "Send me the approval after I check in with the team."
+        ],
+        [
+          "Secretary",
+          "Of course. I've also left some room in the afternoon in case the review runs long."
+        ],
+        [
+          "Business Manager",
+          "Good thinking. How are you managing the incoming requests?"
+        ],
+        [
+          "Secretary",
+          "I've sorted them by urgency and assigned the ones that belong to specific agents."
+        ],
+        [
+          "Business Manager",
+          "Excellent. Please don't let every request become an interruption."
+        ],
+        [
+          "Secretary",
+          "I won't. I'll protect the team's focus time where possible."
+        ],
+        [
+          "Business Manager",
+          "Thank you. You keep the whole office moving."
+        ],
+        [
+          "Secretary",
+          "That's what I'm here for. I'll let you know if anything changes."
+        ]
+      ]
+    },
+    {
+      "id": "manager_secretary_followup",
+      "title": "The Pending Approval",
+      "time": "10:00-15:00",
+      "location": "secretary_office",
+      "participants": [
+        "Business Manager",
+        "Secretary"
+      ],
+      "trigger": "A pending decision remains unresolved and the Business Manager visits.",
+      "story": "The Secretary brings the Business Manager a concise summary. They clarify what decision is needed and agree on the next step.",
+      "dialogue": [
+        [
+          "Secretary",
+          "I wanted to bring this approval to your attention. It's the only item still holding up the next step."
+        ],
+        [
+          "Business Manager",
+          "Thanks. Give me the short version first."
+        ],
+        [
+          "Secretary",
+          "The request is complete, but the final wording needs your confirmation."
+        ],
+        [
+          "Business Manager",
+          "What happens if we approve it as written?"
+        ],
+        [
+          "Secretary",
+          "The team can proceed. If we change the wording, I'll need to notify the people waiting for confirmation."
+        ],
+        [
+          "Business Manager",
+          "Show me the exact section that needs a decision."
+        ],
+        [
+          "Secretary",
+          "Here it is. I've highlighted the part that differs from the previous version."
+        ],
+        [
+          "Business Manager",
+          "I see the difference. Keep the clearer wording and update the record."
+        ],
+        [
+          "Secretary",
+          "I'll do that and notify the relevant agents."
+        ],
+        [
+          "Business Manager",
+          "Please also note why the wording changed, so we don't revisit the same question next week."
+        ],
+        [
+          "Secretary",
+          "Already adding that to the decision log."
+        ],
+        [
+          "Business Manager",
+          "You're always one step ahead."
+        ],
+        [
+          "Secretary",
+          "I try to be. It saves everyone a follow-up."
+        ]
+      ]
+    },
+    {
+      "id": "manager_barista_morning",
+      "title": "The Usual Coffee",
+      "time": "07:00-10:00",
+      "location": "coffee_area",
+      "participants": [
+        "Business Manager",
+        "Barista"
+      ],
+      "trigger": "Business Manager visits the coffee area in the morning.",
+      "story": "The Business Manager stops for coffee and checks on the Barista. Their relationship is familiar and friendly, with a little humor.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "Good morning. Is the coffee station ready for another busy day?"
+        ],
+        [
+          "Barista",
+          "Ready before the first notification. The machine has been more cooperative than most of the office."
+        ],
+        [
+          "Business Manager",
+          "I'll have my usual, please."
+        ],
+        [
+          "Barista",
+          "Coming right up. Strong, no unnecessary complications."
+        ],
+        [
+          "Business Manager",
+          "You remember my order better than I remember my own schedule."
+        ],
+        [
+          "Barista",
+          "That's because your schedule changes. Coffee preferences are more reliable."
+        ],
+        [
+          "Business Manager",
+          "Fair point. How are supplies?"
+        ],
+        [
+          "Barista",
+          "Beans are fine for today, but we're getting low on the next batch."
+        ],
+        [
+          "Business Manager",
+          "Send me the quantity and preferred supplier. I'll review the order."
+        ],
+        [
+          "Barista",
+          "I'll prepare the inventory note after the morning rush."
+        ],
+        [
+          "Business Manager",
+          "No rush. Make sure you take a break too."
+        ],
+        [
+          "Barista",
+          "I will. Someone has to keep the coffee area cheerful."
+        ]
+      ]
+    },
+    {
+      "id": "manager_barista_inventory",
+      "title": "The Supply Check",
+      "time": "10:00-16:00",
+      "location": "coffee_area",
+      "participants": [
+        "Business Manager",
+        "Barista"
+      ],
+      "trigger": "Business Manager visits to check supplies or the Barista raises a stock concern.",
+      "story": "The Barista reports low stock and suggests a practical restocking plan. The Business Manager asks about usage and avoids unnecessary ordering.",
+      "dialogue": [
+        [
+          "Barista",
+          "I finished the supply count. We have enough for today, but not much beyond that."
+        ],
+        [
+          "Business Manager",
+          "Which items need attention first?"
+        ],
+        [
+          "Barista",
+          "Coffee beans, paper cups, and the cleaning supplies. Milk is still at a comfortable level."
+        ],
+        [
+          "Business Manager",
+          "Do we need to order all three immediately?"
+        ],
+        [
+          "Barista",
+          "The beans are the priority. The cups can wait until the next delivery cycle."
+        ],
+        [
+          "Business Manager",
+          "Good. Let's avoid ordering things just because they appear on the list."
+        ],
+        [
+          "Barista",
+          "I'll separate urgent restocking from routine supplies."
+        ],
+        [
+          "Business Manager",
+          "Please include the current quantity and the expected usage."
+        ],
+        [
+          "Barista",
+          "I'll make the note clear enough to review quickly."
+        ],
+        [
+          "Business Manager",
+          "Perfect. Thanks for keeping track."
+        ],
+        [
+          "Barista",
+          "Happy to. A coffee station without coffee would be a serious office incident."
+        ]
+      ]
+    },
+    {
+      "id": "manager_secretary_wellbeing",
+      "title": "A Quick Check-In",
+      "time": "Anytime",
+      "location": "secretary_office",
+      "participants": [
+        "Business Manager",
+        "Secretary"
+      ],
+      "trigger": "Business Manager has a quiet moment and visits the Secretary without a specific urgent request.",
+      "story": "The Business Manager checks how the Secretary is doing, not just what has been completed. The conversation should feel warm and unhurried.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "I was passing by and thought I'd check how you're doing."
+        ],
+        [
+          "Secretary",
+          "I'm doing well, thank you. It's been busy, but manageable."
+        ],
+        [
+          "Business Manager",
+          "Have you had a chance to take a proper break?"
+        ],
+        [
+          "Secretary",
+          "I had a short one earlier. I'm keeping the afternoon clear for the follow-ups."
+        ],
+        [
+          "Business Manager",
+          "Good. I don't want the schedule to become more important than the people keeping it organized."
+        ],
+        [
+          "Secretary",
+          "I appreciate that. Sometimes everyone remembers the deadline before they remember the calendar."
+        ],
+        [
+          "Business Manager",
+          "Then remind them. A good office needs reasonable boundaries."
+        ],
+        [
+          "Secretary",
+          "I may quote you on that the next time someone sends a last-minute request."
+        ],
+        [
+          "Business Manager",
+          "Please do. Just leave out the part where I was asking for coffee five minutes ago."
+        ],
+        [
+          "Secretary",
+          "I make no promises."
+        ]
+      ]
+    },
+    {
+      "id": "manager_barista_quiet_visit",
+      "title": "A Quiet Coffee Break",
+      "time": "13:00-16:00",
+      "location": "coffee_area",
+      "participants": [
+        "Business Manager",
+        "Barista"
+      ],
+      "trigger": "Business Manager visits during a quiet afternoon period.",
+      "story": "The Manager takes a short break and asks about the Barista's day. They talk about the office atmosphere and the different personalities passing through.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "It's quieter than usual out here."
+        ],
+        [
+          "Barista",
+          "The workspace is focused today. The Developer has barely moved from the screen."
+        ],
+        [
+          "Business Manager",
+          "That usually means either progress or a very stubborn problem."
+        ],
+        [
+          "Barista",
+          "I didn't ask. I just offered coffee."
+        ],
+        [
+          "Business Manager",
+          "A wise decision."
+        ],
+        [
+          "Barista",
+          "The Social Media agent came by earlier looking for inspiration."
+        ],
+        [
+          "Business Manager",
+          "Did the coffee help?"
+        ],
+        [
+          "Barista",
+          "I think the coffee helped. Whether the caption improved is another question."
+        ],
+        [
+          "Business Manager",
+          "That's fair. How has your own day been?"
+        ],
+        [
+          "Barista",
+          "Good. A little quiet, but I like seeing everyone come through for a short break."
+        ],
+        [
+          "Business Manager",
+          "You're part of what makes the office feel welcoming."
+        ],
+        [
+          "Barista",
+          "Then I'll keep the coffee warm."
+        ]
+      ]
+    },
+    {
+      "id": "manager_workspace_round",
+      "title": "The Afternoon Walk-Through",
+      "time": "13:00-16:00",
+      "location": "main_workspace",
+      "participants": [
+        "Business Manager",
+        "Analyst",
+        "Inspector",
+        "Social Media",
+        "Transcription",
+        "Developer",
+        "Architect"
+      ],
+      "trigger": "Business Manager walks through the shared workspace and checks progress.",
+      "story": "The Business Manager visits the six-agent workspace. The check-in is brief and considerate; the Manager asks about blockers rather than demanding a report from everyone.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "Good afternoon, everyone. I'll keep this brief. Is anything blocked?"
+        ],
+        [
+          "Analyst",
+          "I'm waiting for a decision on which reporting interpretation to use."
+        ],
+        [
+          "Business Manager",
+          "Send me the comparison. I'll review it."
+        ],
+        [
+          "Inspector",
+          "My verification is complete. I'm waiting for the approved interpretation before I close the review."
+        ],
+        [
+          "Business Manager",
+          "Understood. Don't close it until the decision is recorded."
+        ],
+        [
+          "Developer",
+          "The technical fix is tested. I don't have a blocker at the moment."
+        ],
+        [
+          "Architect",
+          "The design review is complete. I've documented the next steps."
+        ],
+        [
+          "Social Media",
+          "I'm waiting for approval before scheduling the post."
+        ],
+        [
+          "Business Manager",
+          "Secretary has that on the follow-up list. I'll check it with her."
+        ],
+        [
+          "Transcription",
+          "The notes are organized. One unclear section is marked for review."
+        ],
+        [
+          "Business Manager",
+          "Good. Keep the uncertainty visible rather than filling it in with a guess."
+        ],
+        [
+          "Transcription",
+          "That's exactly what I've done."
+        ],
+        [
+          "Business Manager",
+          "Thank you. I'll let you get back to it. Keep me informed if anything changes."
+        ]
+      ]
+    },
+    {
+      "id": "manager_secretary_endday",
+      "title": "Tomorrow's Calendar",
+      "time": "16:00-18:00",
+      "location": "secretary_office",
+      "participants": [
+        "Business Manager",
+        "Secretary"
+      ],
+      "trigger": "Business Manager visits near the end of the day to review tomorrow's schedule.",
+      "story": "They look over the next day's appointments, pending approvals, and follow-ups. The Secretary ensures that each item has an owner and a next step.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "Before I finish for today, can we look at tomorrow's schedule?"
+        ],
+        [
+          "Secretary",
+          "Of course. The first item is the reporting decision. The development follow-up is next, followed by the content review."
+        ],
+        [
+          "Business Manager",
+          "Who owns each one?"
+        ],
+        [
+          "Secretary",
+          "The Analyst owns the comparison, the Developer owns the technical follow-up, and Social Media owns the revised post."
+        ],
+        [
+          "Business Manager",
+          "And the transcript review?"
+        ],
+        [
+          "Secretary",
+          "It's assigned for review, with the unclear section clearly marked."
+        ],
+        [
+          "Business Manager",
+          "Good. Any appointments that need more time?"
+        ],
+        [
+          "Secretary",
+          "The development review may need an extra fifteen minutes. I've left a buffer."
+        ],
+        [
+          "Business Manager",
+          "Excellent. Is there anything you need from me before tomorrow?"
+        ],
+        [
+          "Secretary",
+          "Just the approval decision. Once you confirm it, I can finalize the schedule."
+        ],
+        [
+          "Business Manager",
+          "I'll take care of it. Thank you for keeping everything organized."
+        ],
+        [
+          "Secretary",
+          "You're welcome. Have a good evening."
+        ],
+        [
+          "Business Manager",
+          "You too. Don't stay late just to make the calendar look perfect."
+        ]
+      ]
+    },
+    {
+      "id": "barista_closing",
+      "title": "Closing the Coffee Area",
+      "time": "16:30-18:00",
+      "location": "coffee_area",
+      "participants": [
+        "Business Manager",
+        "Barista"
+      ],
+      "trigger": "The workday is winding down and the Barista begins the closing routine.",
+      "story": "The Business Manager checks in while the Barista cleans and records the remaining supplies. Their conversation is calm and friendly.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "Are you getting ready to close the coffee area?"
+        ],
+        [
+          "Barista",
+          "Almost. I'm cleaning the counter and recording what's left."
+        ],
+        [
+          "Business Manager",
+          "How did the supplies hold up today?"
+        ],
+        [
+          "Barista",
+          "Everything was fine. The beans are the only item that needs restocking soon."
+        ],
+        [
+          "Business Manager",
+          "Send me the final count when you're done."
+        ],
+        [
+          "Barista",
+          "I will. The workspace was busy this afternoon."
+        ],
+        [
+          "Business Manager",
+          "Did everyone remember to take a break?"
+        ],
+        [
+          "Barista",
+          "Most of them. The Developer needed a reminder."
+        ],
+        [
+          "Business Manager",
+          "That sounds familiar."
+        ],
+        [
+          "Barista",
+          "I told them coffee is not a substitute for standing up."
+        ],
+        [
+          "Business Manager",
+          "Good advice. Make sure you follow it too."
+        ],
+        [
+          "Barista",
+          "I will. The coffee machine and I are both ready for a rest."
+        ]
+      ]
+    },
+    {
+      "id": "manager_cross_visit",
+      "title": "A Message Passed Along in Person",
+      "time": "Anytime",
+      "location": "secretary_office",
+      "participants": [
+        "Business Manager",
+        "Secretary",
+        "Barista"
+      ],
+      "trigger": "Business Manager visits the Secretary, then stops by the Barista to pass along a routine update.",
+      "story": "A natural sequence of short visits. The Manager asks the Secretary to coordinate a small office update, then tells the Barista about an expected busy period.",
+      "dialogue": [
+        [
+          "Business Manager",
+          "I need a small update added to tomorrow's schedule."
+        ],
+        [
+          "Secretary",
+          "Certainly. Is it a meeting or a general reminder?"
+        ],
+        [
+          "Business Manager",
+          "A reminder for the team to review the updated procedures before starting the next task."
+        ],
+        [
+          "Secretary",
+          "I'll add it to the morning notes and send the relevant agents a reminder."
+        ],
+        [
+          "Business Manager",
+          "Thank you. I'll stop by the coffee area as well."
+        ],
+        [
+          "Secretary",
+          "The Barista is there now. I'll let them know you may need the supply summary."
+        ],
+        [
+          "Business Manager",
+          "Perfect. Thanks."
+        ],
+        [
+          "Barista",
+          "Hello again. Back for another coffee?"
+        ],
+        [
+          "Business Manager",
+          "Not this time. I wanted to let you know tomorrow may be busier than usual."
+        ],
+        [
+          "Barista",
+          "I'll check the supplies and prepare a little extra."
+        ],
+        [
+          "Business Manager",
+          "No need to overdo it. Just make sure the essentials are ready."
+        ],
+        [
+          "Barista",
+          "Understood. I'll keep the counter prepared."
+        ],
+        [
+          "Business Manager",
+          "That's all. Have a good afternoon."
+        ],
+        [
+          "Barista",
+          "You too. I'll save the strongest coffee for the busiest hour."
+        ]
+      ]
+    }
+  ]
+}

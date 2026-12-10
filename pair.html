@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFFIC8 Go — PIN and phones</title>
+<style>
+:root{--bg:#0f141b;--card:#161d27;--line:#2a3646;--fg:#e6edf4;--mut:#93a4b6;--acc:#1f8f8a;--err:#e0806f}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f8;--card:#fff;--line:#d5dce5;--fg:#18222e;--mut:#5d6b7a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;display:flex;justify-content:center;padding:24px 14px}
+main{width:min(460px,100%);display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h1{font-size:20px;margin:0}p{margin:6px 0;color:var(--mut)}
+button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+#qr{display:grid;place-items:center;background:#fff;border-radius:12px;padding:14px;margin:10px 0}
+#qr img{width:min(260px,70vw);height:auto;image-rendering:pixelated}
+#code{font:700 26px ui-monospace,monospace;letter-spacing:.18em;text-align:center}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row small{color:var(--mut);display:block}
+.err{color:var(--err)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="card"><h1>OFFIC8 Go</h1><p>The phone app signs in with a PIN. Each phone enters it once and keeps its own conversation with the Secretary.</p></div>
+ <form class="card" id="login" hidden><b>Sign in to OFFIC8 first</b><p></p><input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required><p class="err" id="loginMsg"></p><button class="pri" type="submit">Sign in</button></form>
+ <form class="card" id="pinCard" hidden>
+  <b>App PIN</b><p id="pinState"></p>
+  <input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="New PIN (6 digits or more is safer)" autocomplete="new-password">
+  <p class="err" id="msg"></p><button class="pri" type="submit">Save PIN</button>
+ </form>
+ <div class="card" id="devCard" hidden><b>Phones signed in</b><p>Remove a phone if it is lost; it will need the PIN again.</p><div id="devs"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(p,o={}){const r=await fetch(p,{credentials:'same-origin',...o,headers:o.body?{'content-type':'application/json'}:{}});const d=await r.json().catch(()=>({}));if(r.status===401&&p!=='/api/admin/login'){show(false);throw Error('Sign in first.')}if(!r.ok)throw Error(d.error||'Request failed');return d}
+function show(ok){$('login').hidden=ok;$('pinCard').hidden=!ok;$('devCard').hidden=!ok;if(ok){loadPin();loadDevs()}}
+async function init(){try{const s=await api('/api/admin/status');show(!!s.authenticated)}catch(e){show(false)}}
+$('login').onsubmit=async e=>{e.preventDefault();$('loginMsg').textContent='';try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('pw').value})});$('pw').value='';show(true)}catch(err){$('loginMsg').textContent=err.message}};
+async function loadPin(){try{const d=await api('/api/app/pin');$('pinState').textContent=d.fromSecret?'The PIN comes from the OFFIC8_GO_PIN Worker secret (it wins over a PIN saved here).':d.set?'A PIN is set'+(d.at?' (since '+new Date(d.at).toLocaleString()+')':'')+'. Saving a new one does not sign out phones that are already in.':'No PIN yet. Choose one below.'}catch{}}
+$('pinCard').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';try{await api('/api/app/pin',{method:'PUT',body:JSON.stringify({pin:$('pin').value})});$('pin').value='';$('msg').textContent='';loadPin();alert('PIN saved.')}catch(err){$('msg').textContent=err.message}};
+async function loadDevs(){try{const list=await api('/api/app/devices');const w=$('devs');w.innerHTML='';if(!list.length){w.innerHTML='<p>None yet.</p>';return}for(const d of list){const r=document.createElement('div');r.className='row';const t=document.createElement('div');t.innerHTML='<span></span><small></small>';t.firstChild.textContent=d.name;t.lastChild.textContent='Signed in '+new Date(d.created_at).toLocaleString()+(d.last_seen?' · last used '+new Date(d.last_seen).toLocaleString():'');const b=document.createElement('button');b.type='button';b.textContent='Remove';b.onclick=async()=>{if(!confirm('Remove '+d.name+'? It will need the PIN again.'))return;await api('/api/app/devices/'+d.id,{method:'DELETE'});loadDevs()};r.append(t,b);w.append(r)}}catch{}}
+init();
+</script>
+</body>
+</html>

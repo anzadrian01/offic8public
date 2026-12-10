@@ -1,0 +1,18 @@
+{
+  "appId": "app.offic8.office",
+  "appName": "OFFIC8 Secretary",
+  "webDir": "www",
+  "server": {
+    "url": "https://offic8.anzadrian01.workers.dev/m/",
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "offic8.anzadrian01.workers.dev"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
